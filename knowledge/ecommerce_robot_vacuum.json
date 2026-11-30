@@ -209,6 +209,36 @@
       "title": "在线客服几点到几点与售后网点",
       "source": "mock-shop/yanzhou-z8-pro/after-sales.html#service",
       "content": "官方在线客服服务时间为每天8点至24点，平均响应时间30秒以内，夜间留言会在次日10点前回复。可通过订单页面或砚舟智家App联系客服。线下售后服务网点覆盖全国320个城市。"
+    },
+    {
+      "id": "ecom-z8-child-lock",
+      "title": "童锁开关与机身按键限制",
+      "source": "mock-shop/yanzhou-z8-pro/manual.pdf#child-lock",
+      "content": "Z8 Pro待机时长按基站童锁键5秒即可开启或解除童锁。开启后机身按键不能启动清扫；清扫时仍可按暂停键紧急停止。"
+    },
+    {
+      "id": "ecom-z8-history",
+      "title": "清扫记录保存条数与查询内容",
+      "source": "mock-shop/yanzhou-z8-pro/faq.html#history",
+      "content": "砚舟智家App为每台Z8 Pro保留最近60条清扫记录。每条记录显示日期、面积和用时，超过条数后自动覆盖最早的一条。"
+    },
+    {
+      "id": "ecom-z8-spot",
+      "title": "局部清洁模式的默认区域",
+      "source": "mock-shop/yanzhou-z8-pro/manual.pdf#spot",
+      "content": "把Z8 Pro搬到需要清洁的位置，选择局部清洁后，它以启动位置为中心清扫一个边长1.6米的正方形区域，完成后回到启动位置。"
+    },
+    {
+      "id": "ecom-z8-firmware",
+      "title": "固件升级的电量条件",
+      "source": "mock-shop/yanzhou-z8-pro/faq.html#firmware",
+      "content": "Z8 Pro必须停靠在通电的基站、连上网络且剩余电量达到50%，才可在App中启动固件升级。升级期间不能启动清扫。"
+    },
+    {
+      "id": "ecom-z8-locate",
+      "title": "寻找机器人与寻机提示音",
+      "source": "mock-shop/yanzhou-z8-pro/faq.html#locate",
+      "content": "Z8 Pro在线且待机时，在App中点“寻找机器人”，机器会连续响铃3次，方便从床底或家具旁找到机器。寻机功能不会启动清扫。"
     }
   ]
 }
