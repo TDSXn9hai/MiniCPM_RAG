@@ -1,60 +1,120 @@
-"""Create a portable Markdown report from a *completed* double-run suite."""
+"""Create a portable Markdown report from a completed voice RAG suite."""
 import argparse
 from collections import Counter
 import json
 from pathlib import Path
-import re
-
-from test_e2e_voice_rag import CASES
-
-ADDED_IN_THIS_SUITE = {"child-lock", "history", "spot", "firmware", "locate"}
 
 
 def summarize(out):
-    rows = json.loads((out / "results.json").read_text())
-    expected = {(q, n) for q, *_ in CASES for n in (1, 2)}
-    if Counter((r["question"], r["repeat"]) for r in rows) != Counter(expected):
+    manifest_path = out / "questions.json"
+    if not manifest_path.is_file():
+        raise ValueError(f"Missing question manifest: {manifest_path}")
+    suite = json.loads(manifest_path.read_text(encoding="utf-8"))
+    questions = suite["questions"]
+    rows = json.loads((out / "results.json").read_text(encoding="utf-8"))
+    expected = {(case["id"], repeat) for case in questions for repeat in (1, 2)}
+    actual = Counter((row["question_id"], row["repeat"]) for row in rows)
+    if actual != Counter(expected):
         raise ValueError("Missing, duplicate, or unexpected trials")
-    indexed = {(r["question"], r["repeat"]): r for r in rows}
-    hashes, data = set(), []
-    for q, suffix, gold, pattern in CASES:
-        for n in (1, 2):
-            row = indexed[q, n]
-            if row.get("trace"):
-                turn = json.loads((out / row["trace"]).read_text())
-                hashes.add(turn["retrieval"]["knowledge_sha256"])
-                if row["chain"] and (not row.get("wav") or (out / row["wav"]).stat().st_size <= 44):
-                    raise ValueError("Missing answer recording")
-            data.append(dict(row, new=suffix in ADDED_IN_THIS_SUITE, suffix=suffix, gold=gold,
-                             raw_match=bool(re.search(pattern, row.get("raw", ""))),
-                             top1=row.get("ids", [])[:1] == ["ecom-z8-" + suffix]))
+
+    hashes = set()
+    for row in rows:
+        if not row.get("trace"):
+            continue
+        turn = json.loads((out / row["trace"]).read_text(encoding="utf-8"))
+        hashes.add(turn["retrieval"]["knowledge_sha256"])
+        if row.get("chain") and (
+            not row.get("wav") or (out / row["wav"]).stat().st_size <= 44
+        ):
+            raise ValueError(f"Missing answer recording for {row['question_id']}")
     if len(hashes) != 1:
         raise ValueError("No usable trace or inconsistent knowledge versions")
-    lines = ["# 砚舟扫拖机器人：全知识库语音问答双轮实测", "",
-             f"运行目录：`outputs/e2e_voice_rag/{out.name}`；知识库 SHA-256：`{hashes.pop()}`。",
-             "", "## 结果", "",
-             "|范围|轮数|首条命中|目标在证据中|注入后出声|模型文本匹配|端到端规则通过|",
-             "|---|---:|---:|---:|---:|---:|---:|"]
-    for name, group in (("原条目", [r for r in data if not r["new"]]),
-                        ("新增条目", [r for r in data if r["new"]]), ("合计", data)):
-        counts = [len(group)] + [sum(bool(r.get(k)) for r in group)
-                                 for k in ("top1", "hit", "chain", "raw_match", "passed")]
-        lines.append("|"+name+"|"+"|".join(map(str, counts))+"|")
-    lines += ["", "## 方法与范围", "",
-              "每条知识设计一个问题，PaddleSpeech 合成中文提问。两轮复用相同 WAV，"
-              "重置模型会话。问题音频而非题面触发 Qwen3-ASR → 全文 Top-3 检索，"
-              "MiniCPM 在 AUDIO 模式注入证据并生成 24 kHz 回答，再用独立 Qwen 会话转录回答。",
-              "", "端到端规则要求目标来源、正确事件顺序、自然结束和回答转录事实匹配。"
-              "文本匹配指标仅比较模型原文与同一规则，二者均非人工听评。"
-              "重复同一音频衡量复现性，不代表跨说话人泛化；未设无 RAG 对照。",
-              "", "## 可核查的逐轮结果", "",
-              "|条目（省略 ecom-z8-）/轮|问题|问题 ASR|参考事实|模型原文|回答 ASR|首个来源|端到端|",
-              "|---|---|---|---|---|---|---|---|"]
-    for r in data:
-        fields = [f"{r['suffix']} / {r['repeat']}", r['question'], r.get('query'), r['gold'],
-                  r.get('raw'), r.get('spoken') or r.get('error'), (r.get('ids') or ['—'])[0],
-                  "通过" if r.get('passed') else "未通过"]
-        lines.append("|"+"|".join(str(x or '—').replace("|", "\\|").replace("\n", " ") for x in fields)+"|")
+    run_config_path = out / "run_config.json"
+    retrieval = (
+        json.loads(run_config_path.read_text(encoding="utf-8")).get("retrieval", {})
+        if run_config_path.is_file() else {}
+    )
+
+    data = sorted(rows, key=lambda row: (
+        next(index for index, case in enumerate(questions)
+             if case["id"] == row["question_id"]),
+        row["repeat"],
+    ))
+    single = [row for row in data if row["target_count"] == 1]
+    composite = [row for row in data if row["target_count"] > 1]
+    lines = [
+        "# 全知识库语音问答双轮实测",
+        "",
+        f"运行目录：`outputs/e2e_voice_rag/{out.name}`。"
+        f"知识库 SHA-256：`{hashes.pop()}`。",
+        f"检索后端：`{retrieval.get('backend', 'tfidf')}`，"
+        f"子问题拆分：`{retrieval.get('split_subquestions', False)}`。",
+        "",
+        "## 结果",
+        "",
+        "|范围|轮数|目标条目命中|全覆盖证据轮次|注入后出声|文本全事实|音频全事实|端到端规则|",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for name, group in (
+        ("单目标题", single),
+        ("复合题", composite),
+        ("合计", data),
+    ):
+        if not group:
+            continue
+        target_count = sum(row["target_count"] for row in group)
+        hit_count = sum(row["hit_count"] for row in group)
+        values = [
+            len(group),
+            f"{hit_count}/{target_count}",
+            sum(bool(row.get("hit")) for row in group),
+            sum(bool(row.get("chain")) for row in group),
+            sum(bool(row.get("raw_match")) for row in group),
+            sum(bool(row.get("spoken_match")) for row in group),
+            sum(bool(row.get("passed")) for row in group),
+        ]
+        lines.append("|" + name + "|" + "|".join(map(str, values)) + "|")
+
+    lines += [
+        "",
+        "## 方法",
+        "",
+        "问题由 PaddleSpeech 合成中文 WAV，同题音频在两轮中复用。每轮重置模型会话。"
+        "问题音频经 Qwen3-ASR 转写后触发全文 Top-3 检索，"
+        "MiniCPM 在 AUDIO 模式接收最多三条证据并生成 24 kHz 回答，"
+        "回答音频再由独立 Qwen 会话转录。",
+        "",
+        "复合题只有全部目标文档进入证据才记为全覆盖证据。"
+        "文本全事实和音频全事实分别要求模型原文及回答音频的二次转录覆盖全部目标事实。"
+        "自动转录规则可能产生同音字误判，结果不等同于人工听评。",
+        "",
+        "## 逐轮结果",
+        "",
+        "|问题 ID / 轮|问题|问题 ASR|目标覆盖|文本覆盖|回答 ASR|音频覆盖|规则|",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for row in data:
+        missing = [
+            document_id for document_id in row["expected_ids"]
+            if document_id not in row["matched_ids"]
+        ]
+        target = f"{row['hit_count']}/{row['target_count']}"
+        if missing:
+            target += " 缺 " + ", ".join(missing)
+        fields = [
+            f"{row['question_id']} / {row['repeat']}",
+            row["question"],
+            row.get("query") or "—",
+            target,
+            f"{row['raw_match_count']}/{row['target_count']}",
+            row.get("spoken") or "—",
+            f"{row['spoken_match_count']}/{row['target_count']}",
+            "通过" if row.get("passed") else "未通过",
+        ]
+        lines.append("|" + "|".join(
+            str(value).replace("|", "\\|").replace("\n", " ")
+            for value in fields
+        ) + "|")
     return "\n".join(lines) + "\n"
 
 

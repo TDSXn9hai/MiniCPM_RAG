@@ -1,0 +1,64 @@
+{
+  "name": "ecommerce_robot_vacuum_voice_matrix",
+  "repeats": 1,
+  "audio_root": "outputs/voice_matrix_inputs",
+  "variants": [
+    {
+      "name": "original",
+      "questions": "tests/questions/ecommerce_robot_vacuum_original_60.json",
+      "audio_dir": "outputs/voice_matrix_inputs/original"
+    },
+    {
+      "name": "paraphrase",
+      "questions": "tests/questions/ecommerce_robot_vacuum_machine_paraphrase_60.json",
+      "audio_dir": "outputs/voice_matrix_inputs/machine"
+    },
+    {
+      "name": "human_paraphrase",
+      "questions": "tests/questions/ecommerce_robot_vacuum_human_paraphrase_60.json",
+      "audio_dir": "outputs/voice_matrix_inputs/human"
+    }
+  ],
+  "knowledge_bases": [
+    {
+      "name": "old",
+      "path": "knowledge/ecommerce_robot_vacuum.json"
+    },
+    {
+      "name": "atomic",
+      "path": "knowledge/ecommerce_robot_vacuum_atomic.json"
+    }
+  ],
+  "modes": [
+    {
+      "name": "tfidf",
+      "backend": "tfidf",
+      "split_subquestions": false,
+      "embedding_lexical_rescue": false
+    },
+    {
+      "name": "vector",
+      "backend": "embedding",
+      "split_subquestions": false,
+      "embedding_lexical_rescue": false
+    },
+    {
+      "name": "vector_split",
+      "backend": "embedding",
+      "split_subquestions": true,
+      "embedding_lexical_rescue": false
+    },
+    {
+      "name": "vector_rescue",
+      "backend": "embedding",
+      "split_subquestions": false,
+      "embedding_lexical_rescue": true
+    },
+    {
+      "name": "vector_split_rescue",
+      "backend": "embedding",
+      "split_subquestions": true,
+      "embedding_lexical_rescue": true
+    }
+  ]
+}

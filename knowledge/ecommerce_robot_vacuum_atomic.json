@@ -1,0 +1,868 @@
+{
+  "version": 2,
+  "name": "ecommerce_robot_vacuum_atomic",
+  "description": "基于 ecommerce_robot_vacuum.json 拆分的原子事实知识库。topic_id 对应原知识条目，文档 id 对应单一事实簇。",
+  "documents": [
+    {
+      "id": "ecom-z8-overview-product",
+      "topic_id": "ecom-z8-overview",
+      "title": "砚舟Z8 Pro产品定位与推荐面积",
+      "content": "砚舟Z8 Pro是砚舟智能于2026年9月18日发布的扫拖一体机器人，标配全能基站，支持自动集尘、拖布热水清洗、热风烘干和自动添加清洁液。推荐用于50到200平方米的住宅。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#overview"
+    },
+    {
+      "id": "ecom-z8-overview-colors",
+      "topic_id": "ecom-z8-overview",
+      "title": "Z8 Pro机身颜色与可选外观",
+      "content": "Z8 Pro机身有月岩白和深空灰两种颜色。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#overview"
+    },
+    {
+      "id": "ecom-z8-price-standard",
+      "topic_id": "ecom-z8-price",
+      "title": "Z8标准版日常零售价格",
+      "content": "Z8标准版的日常售价或正常零售价是2999元。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#price"
+    },
+    {
+      "id": "ecom-z8-price-pro",
+      "topic_id": "ecom-z8-price",
+      "title": "Z8 Pro日常零售价格",
+      "content": "Z8 Pro的日常售价或正常零售价是4299元。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#price"
+    },
+    {
+      "id": "ecom-z8-price-plumbing",
+      "topic_id": "ecom-z8-price",
+      "title": "Z8 Pro上下水版日常零售价格",
+      "content": "Z8 Pro上下水版的日常售价或正常零售价是4599元。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#price"
+    },
+    {
+      "id": "ecom-z8-price-channel",
+      "topic_id": "ecom-z8-price",
+      "title": "Z8各版本统一零售渠道",
+      "content": "Z8标准版、Z8 Pro和Z8 Pro上下水版均采用官方旗舰店统一零售价，两种颜色价格相同。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#price"
+    },
+    {
+      "id": "ecom-z8-promo-1212-period",
+      "topic_id": "ecom-z8-promo-1212",
+      "title": "双十二活动时间",
+      "content": "双十二活动时间为2026年12月1日0点至12月12日23点59分。",
+      "source": "mock-shop/yanzhou-z8-pro/promotion-1212.html"
+    },
+    {
+      "id": "ecom-z8-promo-1212-discount",
+      "topic_id": "ecom-z8-promo-1212",
+      "title": "双十二各版本官方立减金额",
+      "content": "双十二活动期间，Z8标准版官方立减200元，Z8 Pro和Z8 Pro上下水版均官方立减300元。",
+      "source": "mock-shop/yanzhou-z8-pro/promotion-1212.html"
+    },
+    {
+      "id": "ecom-z8-promo-1212-coupon",
+      "topic_id": "ecom-z8-promo-1212",
+      "title": "双十二店铺券叠加规则",
+      "content": "双十二三个Z8版本均可叠加满2000减200元店铺券，可以与官方立减同时使用。",
+      "source": "mock-shop/yanzhou-z8-pro/promotion-1212.html"
+    },
+    {
+      "id": "ecom-z8-promo-1212-standard-price",
+      "topic_id": "ecom-z8-promo-1212",
+      "title": "双十二Z8标准版到手价",
+      "content": "双十二使用官方立减和满2000减200元店铺券后，Z8标准版到手价为2599元。",
+      "source": "mock-shop/yanzhou-z8-pro/promotion-1212.html"
+    },
+    {
+      "id": "ecom-z8-promo-1212-pro-price",
+      "topic_id": "ecom-z8-promo-1212",
+      "title": "双十二Z8 Pro到手价",
+      "content": "双十二使用官方立减和满2000减200元店铺券后，Z8 Pro到手价为3799元。",
+      "source": "mock-shop/yanzhou-z8-pro/promotion-1212.html"
+    },
+    {
+      "id": "ecom-z8-promo-1212-plumbing-price",
+      "topic_id": "ecom-z8-promo-1212",
+      "title": "双十二Z8 Pro上下水版到手价",
+      "content": "双十二使用官方立减和满2000减200元店铺券后，Z8 Pro上下水版到手价为4099元。",
+      "source": "mock-shop/yanzhou-z8-pro/promotion-1212.html"
+    },
+    {
+      "id": "ecom-z8-promo-1212-gift",
+      "topic_id": "ecom-z8-promo-1212",
+      "title": "双十二前500名付款耗材礼包",
+      "content": "双十二前500名付款用户额外获赠价值176元的耗材礼包，包含尘袋3只、拖布2对、边刷2个和滤网2个。",
+      "source": "mock-shop/yanzhou-z8-pro/promotion-1212.html"
+    },
+    {
+      "id": "ecom-z8-trade-in-value",
+      "topic_id": "ecom-z8-trade-in",
+      "title": "以旧换新旧机回收补贴金额",
+      "content": "以旧换新回收任意品牌旧扫地机器人，可抵扣100元至500元。",
+      "source": "mock-shop/yanzhou-z8-pro/promotion-1212.html#trade-in"
+    },
+    {
+      "id": "ecom-z8-trade-in-rules",
+      "topic_id": "ecom-z8-trade-in",
+      "title": "以旧换新评估与优惠叠加规则",
+      "content": "旧机抵扣金额根据能否正常开机和使用年限评估，可与双十二官方立减和店铺券叠加使用。",
+      "source": "mock-shop/yanzhou-z8-pro/promotion-1212.html#trade-in"
+    },
+    {
+      "id": "ecom-z8-trade-in-installment",
+      "topic_id": "ecom-z8-trade-in",
+      "title": "信用卡与平台分期免息条件",
+      "content": "使用信用卡或平台分期支付可享3期、6期和12期免息，单笔订单分期金额需满1000元。",
+      "source": "mock-shop/yanzhou-z8-pro/promotion-1212.html#trade-in"
+    },
+    {
+      "id": "ecom-z8-price-protection-period",
+      "topic_id": "ecom-z8-price-protection",
+      "title": "Z8价格保护期限",
+      "content": "自签收之日起30天内，商品发生符合条件的官方降价，可以申请价格保护补差。",
+      "source": "mock-shop/yanzhou-z8-pro/after-sales.html#price-protection"
+    },
+    {
+      "id": "ecom-z8-price-protection-rules",
+      "topic_id": "ecom-z8-price-protection",
+      "title": "价格保护条件与排除范围",
+      "content": "价格保护要求官方旗舰店同一版本、同一颜色降价，每个订单最多申请1次。赠品、店铺券、以旧换新补贴和直播间专属价不计入保价范围。",
+      "source": "mock-shop/yanzhou-z8-pro/after-sales.html#price-protection"
+    },
+    {
+      "id": "ecom-z8-suction-pro",
+      "topic_id": "ecom-z8-suction",
+      "title": "Z8 Pro吸力档位与最大吸力",
+      "content": "Z8 Pro最大吸力为8000帕，四档吸力分别为安静档2000帕、标准档4000帕、强力档6000帕、极致档8000帕。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#suction"
+    },
+    {
+      "id": "ecom-z8-suction-carpet-boost",
+      "topic_id": "ecom-z8-suction",
+      "title": "Z8 Pro识别地毯后的吸力变化",
+      "content": "Z8 Pro识别到地毯时会自动切换到极致档，吸力增压到8000帕。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#suction"
+    },
+    {
+      "id": "ecom-z8-suction-standard",
+      "topic_id": "ecom-z8-suction",
+      "title": "Z8标准版最大吸力",
+      "content": "Z8标准版最大吸力为6000帕。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#suction"
+    },
+    {
+      "id": "ecom-z8-brush-main",
+      "topic_id": "ecom-z8-brush",
+      "title": "Z8 Pro防缠绕主刷尺寸与结构",
+      "content": "Z8 Pro采用宽度18厘米的胶毛一体防缠绕主刷，主刷内置切割刀片。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#brush"
+    },
+    {
+      "id": "ecom-z8-brush-hair",
+      "topic_id": "ecom-z8-brush",
+      "title": "主刷防缠绕头发长度限制",
+      "content": "Z8 Pro主刷可处理长度30厘米以内的头发和宠物毛发，避免缠绕。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#brush"
+    },
+    {
+      "id": "ecom-z8-brush-side",
+      "topic_id": "ecom-z8-brush",
+      "title": "Z8 Pro边刷机械臂伸出距离",
+      "content": "Z8 Pro采用单边刷并配有机械臂，清扫墙角时可向外伸出2.5厘米。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#brush"
+    },
+    {
+      "id": "ecom-z8-mopping-rotation",
+      "topic_id": "ecom-z8-mopping",
+      "title": "Z8 Pro双旋转拖布转速与下压力",
+      "content": "Z8 Pro采用双旋转拖布，拖布转速为每分钟200转，拖布下压力为12牛。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#mopping"
+    },
+    {
+      "id": "ecom-z8-mopping-edge",
+      "topic_id": "ecom-z8-mopping",
+      "title": "Z8 Pro拖布墙边扩展距离",
+      "content": "Z8 Pro拖地时右侧拖布可向外扩展4厘米，用于清洁墙边和桌腿周围。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#mopping"
+    },
+    {
+      "id": "ecom-z8-mopping-water",
+      "topic_id": "ecom-z8-mopping",
+      "title": "Z8 Pro拖地出水量档位",
+      "content": "Z8 Pro拖地出水量分为低、中、高三档，可在App中按房间单独设置。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#mopping"
+    },
+    {
+      "id": "ecom-z8-carpet-lift",
+      "topic_id": "ecom-z8-carpet",
+      "title": "Z8 Pro识别地毯后拖布抬升高度",
+      "content": "Z8 Pro通过超声波传感器识别地毯，识别到地毯后拖布自动抬升10毫米。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#carpet"
+    },
+    {
+      "id": "ecom-z8-carpet-guidance",
+      "topic_id": "ecom-z8-carpet",
+      "title": "长毛地毯设置禁区或避让模式建议",
+      "content": "毛长超过2厘米的长毛地毯建议在App中设为禁区，或开启地毯避让模式，只清洁地毯以外的区域。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#carpet"
+    },
+    {
+      "id": "ecom-z8-battery-capacity",
+      "topic_id": "ecom-z8-battery",
+      "title": "Z8 Pro电池容量与清扫面积",
+      "content": "Z8 Pro内置5200毫安时锂电池，标准档吸力下单次可清扫约250平方米。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#battery"
+    },
+    {
+      "id": "ecom-z8-battery-runtime",
+      "topic_id": "ecom-z8-battery",
+      "title": "Z8 Pro标准档续航时间",
+      "content": "Z8 Pro使用标准档吸力时，续航时间约180分钟。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#battery"
+    },
+    {
+      "id": "ecom-z8-battery-charge",
+      "topic_id": "ecom-z8-battery",
+      "title": "Z8 Pro从零充满电时间",
+      "content": "Z8 Pro电量从零充满约需4小时。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#battery"
+    },
+    {
+      "id": "ecom-z8-battery-resume",
+      "topic_id": "ecom-z8-battery",
+      "title": "Z8 Pro低电量回充与断点续扫",
+      "content": "Z8 Pro电量低于15%时自动回充，充到80%后从中断位置继续清扫。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#battery"
+    },
+    {
+      "id": "ecom-z8-noise-levels",
+      "topic_id": "ecom-z8-noise",
+      "title": "Z8 Pro不同吸力档位运行噪音",
+      "content": "Z8 Pro安静档运行噪音约52分贝，标准档约58分贝，极致档约68分贝。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#noise"
+    },
+    {
+      "id": "ecom-z8-noise-dust",
+      "topic_id": "ecom-z8-noise",
+      "title": "基站自动集尘噪音与持续时间",
+      "content": "Z8 Pro基站自动集尘时噪音约75分贝，每次持续约10秒。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#noise"
+    },
+    {
+      "id": "ecom-z8-noise-dnd",
+      "topic_id": "ecom-z8-noise",
+      "title": "App勿扰模式默认时段和行为",
+      "content": "App勿扰时段默认是22点至次日8点，期间不集尘、不播报语音。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#noise"
+    },
+    {
+      "id": "ecom-z8-size-dimensions",
+      "topic_id": "ecom-z8-size",
+      "title": "Z8 Pro主机直径与机身高度",
+      "content": "Z8 Pro主机直径为35厘米，含激光雷达的机身高度为9.8厘米，激光雷达下降后机身高度为7.9厘米。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#size"
+    },
+    {
+      "id": "ecom-z8-size-clearance",
+      "topic_id": "ecom-z8-size",
+      "title": "Z8 Pro可进入的床底沙发底高度",
+      "content": "Z8 Pro激光雷达下降后可以进入离地高度8厘米以上的床底和沙发底清扫。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#size"
+    },
+    {
+      "id": "ecom-z8-size-weight",
+      "topic_id": "ecom-z8-size",
+      "title": "Z8 Pro主机本体重量",
+      "content": "Z8 Pro主机本体重量为4.2公斤。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#size"
+    },
+    {
+      "id": "ecom-z8-station-placement-size",
+      "topic_id": "ecom-z8-station-placement",
+      "title": "Z8 Pro全能基站尺寸与重量",
+      "content": "Z8 Pro全能基站宽42厘米、深46厘米、高48厘米，重量9.5公斤。",
+      "source": "mock-shop/yanzhou-z8-pro/manual.pdf#page=6"
+    },
+    {
+      "id": "ecom-z8-station-placement-clearance",
+      "topic_id": "ecom-z8-station-placement",
+      "title": "Z8 Pro基站左右与前方预留空间",
+      "content": "Z8 Pro基站左右两侧各需预留0.5米以上空间，正前方需预留1.5米以上空间。",
+      "source": "mock-shop/yanzhou-z8-pro/manual.pdf#page=6"
+    },
+    {
+      "id": "ecom-z8-station-placement-surface",
+      "topic_id": "ecom-z8-station-placement",
+      "title": "Z8 Pro基站摆放环境要求",
+      "content": "Z8 Pro基站需要背靠墙放在平坦地面，避免阳光直射，否则可能导致回充失败。",
+      "source": "mock-shop/yanzhou-z8-pro/manual.pdf#page=6"
+    },
+    {
+      "id": "ecom-z8-station-dust-bag",
+      "topic_id": "ecom-z8-station-dust",
+      "title": "Z8 Pro一次性尘袋容量与更换周期",
+      "content": "Z8 Pro全能基站配备3升一次性尘袋，按每天清扫约100平方米计算，大约60天需要更换一次。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#dust"
+    },
+    {
+      "id": "ecom-z8-station-dust-bin",
+      "topic_id": "ecom-z8-station-dust",
+      "title": "Z8 Pro主机尘盒容量与自动集尘",
+      "content": "Z8 Pro主机尘盒容量为300毫升，每次回到基站会自动集尘。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#dust"
+    },
+    {
+      "id": "ecom-z8-station-dust-warning",
+      "topic_id": "ecom-z8-station-dust",
+      "title": "尘袋装满或未安装时的提示",
+      "content": "尘袋装满或未安装时App会提示，基站暂停集尘。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#dust"
+    },
+    {
+      "id": "ecom-z8-station-water-tanks",
+      "topic_id": "ecom-z8-station-water",
+      "title": "Z8 Pro基站清水箱污水箱容量",
+      "content": "Z8 Pro全能基站清水箱容量为4升，污水箱容量为3.5升，一箱清水约可拖地200平方米。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#station"
+    },
+    {
+      "id": "ecom-z8-station-water-wash",
+      "topic_id": "ecom-z8-station-water",
+      "title": "Z8 Pro拖布热水清洗与热风温度",
+      "content": "Z8 Pro拖布使用60摄氏度热水清洗，清洗后用55摄氏度热风烘干。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#station"
+    },
+    {
+      "id": "ecom-z8-station-water-dry",
+      "topic_id": "ecom-z8-station-water",
+      "title": "Z8 Pro拖布烘干时长和默认值",
+      "content": "Z8 Pro拖布烘干时长可在App中选择2小时、3小时或4小时，默认3小时。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#station"
+    },
+    {
+      "id": "ecom-z8-detergent-capacity",
+      "topic_id": "ecom-z8-detergent",
+      "title": "Z8 Pro基站清洁液仓容量与使用时长",
+      "content": "Z8 Pro基站内置400毫升清洁液仓，按每天拖地一次计算约可使用30天。",
+      "source": "mock-shop/yanzhou-z8-pro/manual.pdf#page=14"
+    },
+    {
+      "id": "ecom-z8-detergent-type",
+      "topic_id": "ecom-z8-detergent",
+      "title": "Z8 Pro推荐清洁液类型和禁用液体",
+      "content": "建议使用砚舟官方中性地面清洁液，不建议添加消毒水、酒精或酸性清洁剂，以免腐蚀管路。",
+      "source": "mock-shop/yanzhou-z8-pro/manual.pdf#page=14"
+    },
+    {
+      "id": "ecom-z8-plumbing-operation",
+      "topic_id": "ecom-z8-plumbing",
+      "title": "Z8 Pro上下水版自动进水与排水",
+      "content": "Z8 Pro上下水版可直接连接自来水管和下水管，自动补充清水并排出污水，无需手动换水。",
+      "source": "mock-shop/yanzhou-z8-pro-plumbing/detail.html#install"
+    },
+    {
+      "id": "ecom-z8-plumbing-install",
+      "topic_id": "ecom-z8-plumbing",
+      "title": "上下水版阀门下水口距离与水压要求",
+      "content": "上下水版安装要求基站1.5米范围内有进水角阀和下水口，进水压力为0.1至0.4兆帕。",
+      "source": "mock-shop/yanzhou-z8-pro-plumbing/detail.html#install"
+    },
+    {
+      "id": "ecom-z8-plumbing-service",
+      "topic_id": "ecom-z8-plumbing",
+      "title": "上下水版免费安装覆盖与延长水管费用",
+      "content": "上下水版购买后可预约免费上门安装，覆盖全国200个城市，如需额外延长水管按配件价格另付。",
+      "source": "mock-shop/yanzhou-z8-pro-plumbing/detail.html#install"
+    },
+    {
+      "id": "ecom-z8-navigation-mapping",
+      "topic_id": "ecom-z8-navigation",
+      "title": "Z8 Pro激光建图时间与房间分区",
+      "content": "Z8 Pro采用激光雷达导航，100平方米户型首次快速建图约需8分钟，建图后自动识别房间并分区。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#navigation"
+    },
+    {
+      "id": "ecom-z8-navigation-maps",
+      "topic_id": "ecom-z8-navigation",
+      "title": "Z8 Pro可保存楼层地图数量",
+      "content": "Z8 Pro的App最多可保存4张楼层地图，搬到不同楼层后会自动识别所在楼层。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#navigation"
+    },
+    {
+      "id": "ecom-z8-navigation-zones",
+      "topic_id": "ecom-z8-navigation",
+      "title": "Z8 Pro禁区虚拟墙与清扫顺序设置",
+      "content": "Z8 Pro支持设置禁区、虚拟墙、禁拖区，以及按房间指定清扫顺序。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#navigation"
+    },
+    {
+      "id": "ecom-z8-obstacle-sensors",
+      "topic_id": "ecom-z8-obstacle",
+      "title": "Z8 Pro避障传感器组成",
+      "content": "Z8 Pro配备结构光传感器和RGB摄像头。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#obstacle"
+    },
+    {
+      "id": "ecom-z8-obstacle-classes",
+      "topic_id": "ecom-z8-obstacle",
+      "title": "Z8 Pro AI避障可识别障碍物数量",
+      "content": "Z8 Pro的AI可以识别袜子、电线、拖鞋、宠物粪便等63类常见障碍物，最小可识别高度1厘米的物体。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#obstacle"
+    },
+    {
+      "id": "ecom-z8-obstacle-dark",
+      "topic_id": "ecom-z8-obstacle",
+      "title": "Z8 Pro暗光环境避障补光",
+      "content": "Z8 Pro在暗光环境下会开启补光灯辅助识别障碍物。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#obstacle"
+    },
+    {
+      "id": "ecom-z8-obstacle-standard",
+      "topic_id": "ecom-z8-obstacle",
+      "title": "Z8标准版避障硬件差异",
+      "content": "Z8标准版只配备结构光传感器，没有AI摄像头。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#obstacle"
+    },
+    {
+      "id": "ecom-z8-threshold-single",
+      "topic_id": "ecom-z8-threshold",
+      "title": "Z8 Pro单层门槛越障高度",
+      "content": "Z8 Pro可越过高度2厘米的单层门槛。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#threshold"
+    },
+    {
+      "id": "ecom-z8-threshold-double",
+      "topic_id": "ecom-z8-threshold",
+      "title": "Z8 Pro双层门槛最大越障高度",
+      "content": "Z8 Pro开启底盘抬升功能后，可越过总高度4厘米的双层门槛。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#threshold"
+    },
+    {
+      "id": "ecom-z8-threshold-tall",
+      "topic_id": "ecom-z8-threshold",
+      "title": "超过4厘米门槛的处理建议",
+      "content": "高度超过4厘米的门槛或台阶建议在App中设置虚拟墙。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#threshold"
+    },
+    {
+      "id": "ecom-z8-threshold-sensors",
+      "topic_id": "ecom-z8-threshold",
+      "title": "Z8 Pro防跌落传感器数量",
+      "content": "Z8 Pro机身底部共有6个防跌落传感器，可避免从楼梯边缘跌落。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#threshold"
+    },
+    {
+      "id": "ecom-z8-pet-mode",
+      "topic_id": "ecom-z8-pet",
+      "title": "Z8 Pro宠物模式清扫与粪便避让距离",
+      "content": "开启宠物模式后，Z8 Pro会在宠物常活动区域多清扫一遍，并把对宠物粪便的避让距离提高到15厘米。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#pet"
+    },
+    {
+      "id": "ecom-z8-pet-remote",
+      "topic_id": "ecom-z8-pet",
+      "title": "Z8 Pro远程看宠与画面加密",
+      "content": "Z8 Pro可在App中通过机身摄像头远程查看家里画面并语音呼叫宠物，远程视频经过端到端加密，开启时机身指示灯亮蓝色。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#pet"
+    },
+    {
+      "id": "ecom-z8-pet-standard",
+      "topic_id": "ecom-z8-pet",
+      "title": "Z8标准版远程看宠支持情况",
+      "content": "Z8标准版不支持远程看宠。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#pet"
+    },
+    {
+      "id": "ecom-z8-app-wifi-network",
+      "topic_id": "ecom-z8-app-wifi",
+      "title": "Z8 App与Wi-Fi频段要求",
+      "content": "Z8系列使用砚舟智家App控制，仅支持2.4GHz Wi-Fi，不支持5GHz Wi-Fi。",
+      "source": "mock-shop/yanzhou-z8-pro/faq.html#wifi"
+    },
+    {
+      "id": "ecom-z8-app-wifi-pairing",
+      "topic_id": "ecom-z8-app-wifi",
+      "title": "Z8配网距离与按键操作",
+      "content": "配网时手机需距离机器2米以内，同时长按机身电源键和回充键3秒进入配网模式，听到“开始配网”后在App中添加设备。",
+      "source": "mock-shop/yanzhou-z8-pro/faq.html#wifi"
+    },
+    {
+      "id": "ecom-z8-app-wifi-sharing",
+      "topic_id": "ecom-z8-app-wifi",
+      "title": "Z8设备家庭成员共享上限",
+      "content": "一台Z8机器最多可以共享给5个家庭成员。",
+      "source": "mock-shop/yanzhou-z8-pro/faq.html#wifi"
+    },
+    {
+      "id": "ecom-z8-voice-wake",
+      "topic_id": "ecom-z8-voice",
+      "title": "Z8 Pro语音助手唤醒词",
+      "content": "Z8 Pro内置语音助手，唤醒词是“小舟小舟”。",
+      "source": "mock-shop/yanzhou-z8-pro/faq.html#voice"
+    },
+    {
+      "id": "ecom-z8-voice-commands",
+      "topic_id": "ecom-z8-voice",
+      "title": "Z8 Pro离线语音指令与音量",
+      "content": "Z8 Pro支持开始清扫、回去充电、扫一下客厅等42条离线语音指令，不联网也可以使用，播报音量可在App中调为5档或关闭。",
+      "source": "mock-shop/yanzhou-z8-pro/faq.html#voice"
+    },
+    {
+      "id": "ecom-z8-schedule-count",
+      "topic_id": "ecom-z8-schedule",
+      "title": "App定时清扫任务数量上限",
+      "content": "App中最多可以设置10个定时清扫任务，每个任务可单独选择房间、吸力档位、拖地出水量和清扫遍数。",
+      "source": "mock-shop/yanzhou-z8-pro/faq.html#schedule"
+    },
+    {
+      "id": "ecom-z8-schedule-modes",
+      "topic_id": "ecom-z8-schedule",
+      "title": "Z8清扫模式选项与默认模式",
+      "content": "Z8清扫模式有仅扫地、仅拖地、先扫后拖和扫拖同时四种，默认是扫拖同时。",
+      "source": "mock-shop/yanzhou-z8-pro/faq.html#schedule"
+    },
+    {
+      "id": "ecom-z8-package-contents",
+      "topic_id": "ecom-z8-package",
+      "title": "Z8 Pro包装清单与随箱配件",
+      "content": "Z8 Pro包装内含主机1台、全能基站1台、电源线1根、尘袋2个（已安装1个）、拖布2对（已安装1对）、备用边刷1个、清洁刷1把、400毫升清洁液1瓶、说明书和保修卡各1份。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#package"
+    },
+    {
+      "id": "ecom-z8-package-weight",
+      "topic_id": "ecom-z8-package",
+      "title": "Z8 Pro整箱包装重量与毛重",
+      "content": "Z8 Pro整箱包装重量和毛重约为18公斤。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#package"
+    },
+    {
+      "id": "ecom-z8-consumables-dust-bag-price",
+      "topic_id": "ecom-z8-consumables",
+      "title": "官方尘袋3只装价格",
+      "content": "官方尘袋3只装价格为59元。",
+      "source": "mock-shop/yanzhou-z8-pro/accessories.html"
+    },
+    {
+      "id": "ecom-z8-consumables-mop-price",
+      "topic_id": "ecom-z8-consumables",
+      "title": "官方拖布2对装价格",
+      "content": "官方拖布2对装价格为49元。",
+      "source": "mock-shop/yanzhou-z8-pro/accessories.html"
+    },
+    {
+      "id": "ecom-z8-consumables-side-brush-price",
+      "topic_id": "ecom-z8-consumables",
+      "title": "官方边刷2个装价格",
+      "content": "官方边刷2个装价格为29元。",
+      "source": "mock-shop/yanzhou-z8-pro/accessories.html"
+    },
+    {
+      "id": "ecom-z8-consumables-filter-price",
+      "topic_id": "ecom-z8-consumables",
+      "title": "官方滤网2个装价格",
+      "content": "官方滤网2个装价格为39元。",
+      "source": "mock-shop/yanzhou-z8-pro/accessories.html"
+    },
+    {
+      "id": "ecom-z8-consumables-main-brush-price",
+      "topic_id": "ecom-z8-consumables",
+      "title": "官方主刷单只价格",
+      "content": "官方防缠绕主刷1个的价格为69元。",
+      "source": "mock-shop/yanzhou-z8-pro/accessories.html"
+    },
+    {
+      "id": "ecom-z8-consumables-cleaner-price",
+      "topic_id": "ecom-z8-consumables",
+      "title": "官方地面清洁液1升装价格",
+      "content": "官方地面清洁液1升装价格为49元。",
+      "source": "mock-shop/yanzhou-z8-pro/accessories.html"
+    },
+    {
+      "id": "ecom-z8-consumables-replacement",
+      "topic_id": "ecom-z8-consumables",
+      "title": "滤网边刷拖布主刷建议更换周期",
+      "content": "滤网建议每3个月更换，边刷每3到6个月更换，拖布每3个月更换，主刷每6到12个月更换，App会根据实际使用时长提醒。",
+      "source": "mock-shop/yanzhou-z8-pro/accessories.html"
+    },
+    {
+      "id": "ecom-z8-maintenance-weekly",
+      "topic_id": "ecom-z8-maintenance",
+      "title": "污水箱和基站清洗槽维护周期",
+      "content": "建议每周清洗一次污水箱和基站清洗槽。",
+      "source": "mock-shop/yanzhou-z8-pro/manual.pdf#page=22"
+    },
+    {
+      "id": "ecom-z8-maintenance-brush",
+      "topic_id": "ecom-z8-maintenance",
+      "title": "主刷缠绕毛发清理周期",
+      "content": "建议每两周用清洁刷清理主刷上缠绕的毛发。",
+      "source": "mock-shop/yanzhou-z8-pro/manual.pdf#page=22"
+    },
+    {
+      "id": "ecom-z8-maintenance-filter",
+      "topic_id": "ecom-z8-maintenance",
+      "title": "滤网清洗后晾干时间",
+      "content": "建议每月用清水冲洗一次滤网，晾干24小时后再装回。",
+      "source": "mock-shop/yanzhou-z8-pro/manual.pdf#page=22"
+    },
+    {
+      "id": "ecom-z8-maintenance-restrictions",
+      "topic_id": "ecom-z8-maintenance",
+      "title": "滤网和主机清洗限制",
+      "content": "滤网不能用热水或洗涤剂清洗，主机不能直接用水冲洗。",
+      "source": "mock-shop/yanzhou-z8-pro/manual.pdf#page=22"
+    },
+    {
+      "id": "ecom-z8-indicator-colors",
+      "topic_id": "ecom-z8-indicator",
+      "title": "机身白灯橙灯表示的电量与工作状态",
+      "content": "Z8 Pro白色常亮表示待机或清扫中，白色呼吸闪烁表示正在充电，橙色常亮表示电量低于15%。",
+      "source": "mock-shop/yanzhou-z8-pro/faq.html#troubleshooting"
+    },
+    {
+      "id": "ecom-z8-indicator-red",
+      "topic_id": "ecom-z8-indicator",
+      "title": "机身红色指示灯闪烁含义",
+      "content": "Z8 Pro机身指示灯红色闪烁表示故障。",
+      "source": "mock-shop/yanzhou-z8-pro/faq.html#troubleshooting"
+    },
+    {
+      "id": "ecom-z8-indicator-brush",
+      "topic_id": "ecom-z8-indicator",
+      "title": "主刷被缠绕卡住时的红灯提示",
+      "content": "主刷被缠绕或卡住时红灯闪烁并播报“请清理主刷”。",
+      "source": "mock-shop/yanzhou-z8-pro/faq.html#troubleshooting"
+    },
+    {
+      "id": "ecom-z8-indicator-recharge",
+      "topic_id": "ecom-z8-indicator",
+      "title": "回充失败常见原因",
+      "content": "尘袋未安装时基站不集尘，基站周围空间不足或充电触点脏污会导致回充失败。",
+      "source": "mock-shop/yanzhou-z8-pro/faq.html#troubleshooting"
+    },
+    {
+      "id": "ecom-z8-power-host",
+      "topic_id": "ecom-z8-power",
+      "title": "Z8 Pro主机额定功率",
+      "content": "Z8 Pro主机额定功率为65瓦。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#specs"
+    },
+    {
+      "id": "ecom-z8-power-station",
+      "topic_id": "ecom-z8-power",
+      "title": "全能基站电压和不同模式功率",
+      "content": "Z8 Pro全能基站额定电压220伏、频率50赫兹，集尘最大功率1000瓦，热水洗拖布功率1200瓦，热风烘干功率约60瓦，待机功率小于2瓦。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#specs"
+    },
+    {
+      "id": "ecom-z8-compare-battery",
+      "topic_id": "ecom-z8-compare",
+      "title": "Z8标准版与Z8 Pro电池单次充电续航对比",
+      "content": "单次充满电后，Z8标准版电池续航或可工作时间为150分钟，Z8 Pro电池续航为180分钟。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#compare"
+    },
+    {
+      "id": "ecom-z8-compare-suction",
+      "topic_id": "ecom-z8-compare",
+      "title": "Z8标准版与Z8 Pro最大吸力对比",
+      "content": "Z8标准版最大吸力为6000帕，Z8 Pro最大吸力为8000帕。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#compare"
+    },
+    {
+      "id": "ecom-z8-compare-station",
+      "topic_id": "ecom-z8-compare",
+      "title": "Z8标准版与Pro基站尘袋烘干差异",
+      "content": "Z8标准版基站尘袋容量为2.5升且没有热风烘干，Z8 Pro尘袋容量为3升并支持55摄氏度热风烘干。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#compare"
+    },
+    {
+      "id": "ecom-z8-compare-obstacle",
+      "topic_id": "ecom-z8-compare",
+      "title": "Z8标准版与Pro避障和远程看宠差异",
+      "content": "Z8标准版只有结构光避障且不支持远程看宠，Z8 Pro增加AI摄像头，可识别63类障碍物并支持远程看宠。",
+      "source": "mock-shop/yanzhou-z8-pro/detail.html#compare"
+    },
+    {
+      "id": "ecom-z8-warranty-device",
+      "topic_id": "ecom-z8-warranty",
+      "title": "Z8系列整机保修期限",
+      "content": "Z8系列整机保修2年，保修期从签收之日开始计算。",
+      "source": "mock-shop/yanzhou-z8-pro/after-sales.html#warranty"
+    },
+    {
+      "id": "ecom-z8-warranty-core",
+      "topic_id": "ecom-z8-warranty",
+      "title": "激光雷达与电池保修期限",
+      "content": "Z8系列激光雷达和电池保修3年。",
+      "source": "mock-shop/yanzhou-z8-pro/after-sales.html#warranty"
+    },
+    {
+      "id": "ecom-z8-warranty-exclusions",
+      "topic_id": "ecom-z8-warranty",
+      "title": "耗材和人为损坏的保修排除范围",
+      "content": "尘袋、拖布、边刷、滤网、主刷等耗材不在保修范围，人为摔落或私自拆机导致的故障不享受免费保修。",
+      "source": "mock-shop/yanzhou-z8-pro/after-sales.html#warranty"
+    },
+    {
+      "id": "ecom-z8-warranty-service",
+      "topic_id": "ecom-z8-warranty",
+      "title": "Z8保修报修与工程师联系时间",
+      "content": "保修期内可在App提交报修，工程师48小时内联系安排上门或寄修。",
+      "source": "mock-shop/yanzhou-z8-pro/after-sales.html#warranty"
+    },
+    {
+      "id": "ecom-z8-return-seven-day",
+      "topic_id": "ecom-z8-return",
+      "title": "Z8七天无理由退货条件",
+      "content": "签收后7天内支持无理由退货，商品需配件齐全、包装完好且不影响二次销售，已拆封但未使用的也可以退货。",
+      "source": "mock-shop/yanzhou-z8-pro/after-sales.html#return"
+    },
+    {
+      "id": "ecom-z8-return-quality",
+      "topic_id": "ecom-z8-return",
+      "title": "Z8质量问题十五天退换规则",
+      "content": "签收后15天内出现非人为质量问题，可选择退货或换新。",
+      "source": "mock-shop/yanzhou-z8-pro/after-sales.html#return"
+    },
+    {
+      "id": "ecom-z8-return-shipping",
+      "topic_id": "ecom-z8-return",
+      "title": "退换货运费承担与运费险上限",
+      "content": "质量退换货运费由商家承担，无理由退货运费由买家承担，下单赠送的运费险最高可抵扣25元。",
+      "source": "mock-shop/yanzhou-z8-pro/after-sales.html#return"
+    },
+    {
+      "id": "ecom-z8-shipping-standard",
+      "topic_id": "ecom-z8-shipping",
+      "title": "官方旗舰店常规发货时效",
+      "content": "官方旗舰店在非双十二活动期间付款后48小时内发货。",
+      "source": "mock-shop/yanzhou-z8-pro/after-sales.html#shipping"
+    },
+    {
+      "id": "ecom-z8-shipping-double12",
+      "topic_id": "ecom-z8-shipping",
+      "title": "双十二活动发货时效",
+      "content": "双十二活动期间发货时间延长为付款后72小时内发货。",
+      "source": "mock-shop/yanzhou-z8-pro/after-sales.html#shipping"
+    },
+    {
+      "id": "ecom-z8-shipping-logistics",
+      "topic_id": "ecom-z8-shipping",
+      "title": "Z8全国包邮配送时效",
+      "content": "Z8全国包邮，一二线城市一般2到3天送达，偏远地区5到7天送达，支持送货上门。",
+      "source": "mock-shop/yanzhou-z8-pro/after-sales.html#shipping"
+    },
+    {
+      "id": "ecom-z8-shipping-inspection",
+      "topic_id": "ecom-z8-shipping",
+      "title": "Z8签收前外包装破损检查",
+      "content": "签收前建议当面检查外包装，发现破损可直接拒收。",
+      "source": "mock-shop/yanzhou-z8-pro/after-sales.html#shipping"
+    },
+    {
+      "id": "ecom-z8-invoice-personal",
+      "topic_id": "ecom-z8-invoice",
+      "title": "个人电子普通发票发送时间",
+      "content": "个人默认开具电子普通发票，确认收货后24小时内发送到订单页面。",
+      "source": "mock-shop/yanzhou-z8-pro/after-sales.html#invoice"
+    },
+    {
+      "id": "ecom-z8-invoice-vat",
+      "topic_id": "ecom-z8-invoice",
+      "title": "企业增值税专用发票资料与寄出时间",
+      "content": "企业开具增值税专用发票需提供公司名称、税号、开户行和账号，发票在确认收货后7个工作日内寄出。",
+      "source": "mock-shop/yanzhou-z8-pro/after-sales.html#invoice"
+    },
+    {
+      "id": "ecom-z8-invoice-gifts",
+      "topic_id": "ecom-z8-invoice",
+      "title": "赠品发票开具规则",
+      "content": "活动赠品不单独开具发票。",
+      "source": "mock-shop/yanzhou-z8-pro/after-sales.html#invoice"
+    },
+    {
+      "id": "ecom-z8-service-hours",
+      "topic_id": "ecom-z8-service",
+      "title": "官方在线客服服务时间与响应",
+      "content": "官方在线客服服务时间为每天8点至24点，平均响应时间30秒以内，夜间留言在次日10点前回复。",
+      "source": "mock-shop/yanzhou-z8-pro/after-sales.html#service"
+    },
+    {
+      "id": "ecom-z8-service-contact",
+      "topic_id": "ecom-z8-service",
+      "title": "在线客服联系入口",
+      "content": "可通过订单页面或砚舟智家App联系官方在线客服。",
+      "source": "mock-shop/yanzhou-z8-pro/after-sales.html#service"
+    },
+    {
+      "id": "ecom-z8-service-cities",
+      "topic_id": "ecom-z8-service",
+      "title": "线下售后服务网点城市覆盖数",
+      "content": "线下售后服务网点覆盖全国320个城市。",
+      "source": "mock-shop/yanzhou-z8-pro/after-sales.html#service"
+    },
+    {
+      "id": "ecom-z8-child-lock-enable",
+      "topic_id": "ecom-z8-child-lock",
+      "title": "Z8 Pro童锁开启方法与长按时间",
+      "content": "Z8 Pro待机时长按基站童锁键5秒即可开启童锁，再长按5秒可解除。",
+      "source": "mock-shop/yanzhou-z8-pro/manual.pdf#child-lock"
+    },
+    {
+      "id": "ecom-z8-child-lock-behavior",
+      "topic_id": "ecom-z8-child-lock",
+      "title": "童锁开启后的按键行为",
+      "content": "开启童锁后机身按键不能启动清扫，清扫时仍可按暂停键紧急停止。",
+      "source": "mock-shop/yanzhou-z8-pro/manual.pdf#child-lock"
+    },
+    {
+      "id": "ecom-z8-history-count",
+      "topic_id": "ecom-z8-history",
+      "title": "App清扫记录保存条数",
+      "content": "砚舟智家App为每台Z8 Pro保留最近60条清扫记录。",
+      "source": "mock-shop/yanzhou-z8-pro/faq.html#history"
+    },
+    {
+      "id": "ecom-z8-history-fields",
+      "topic_id": "ecom-z8-history",
+      "title": "Z8清扫记录显示内容和覆盖规则",
+      "content": "每条清扫记录显示日期、面积和用时，超过60条后自动覆盖最早的一条。",
+      "source": "mock-shop/yanzhou-z8-pro/faq.html#history"
+    },
+    {
+      "id": "ecom-z8-spot-area",
+      "topic_id": "ecom-z8-spot",
+      "title": "Z8 Pro局部清洁与定点清洁正方形区域边长",
+      "content": "把Z8 Pro搬到需要清洁的位置并选择局部清洁或定点清洁后，它以启动位置为中心清扫边长1.6米的正方形区域，完成后回到启动位置。",
+      "source": "mock-shop/yanzhou-z8-pro/manual.pdf#spot"
+    },
+    {
+      "id": "ecom-z8-firmware-conditions",
+      "topic_id": "ecom-z8-firmware",
+      "title": "Z8 Pro固件升级的电量和网络条件",
+      "content": "Z8 Pro必须停靠在通电基站、连接网络且剩余电量达到50%，才能在App中启动固件升级。",
+      "source": "mock-shop/yanzhou-z8-pro/faq.html#firmware"
+    },
+    {
+      "id": "ecom-z8-firmware-restriction",
+      "topic_id": "ecom-z8-firmware",
+      "title": "Z8 Pro升级期间的清扫限制",
+      "content": "Z8 Pro升级期间不能启动清扫。",
+      "source": "mock-shop/yanzhou-z8-pro/faq.html#firmware"
+    },
+    {
+      "id": "ecom-z8-locate-ring",
+      "topic_id": "ecom-z8-locate",
+      "title": "Z8 Pro App寻找机器人响铃次数",
+      "content": "Z8 Pro在线且待机时，在App点“寻找机器人”，机器会连续响铃3次。",
+      "source": "mock-shop/yanzhou-z8-pro/faq.html#locate"
+    },
+    {
+      "id": "ecom-z8-locate-behavior",
+      "topic_id": "ecom-z8-locate",
+      "title": "寻找机器人功能是否会启动清扫",
+      "content": "Z8 Pro的寻找机器人功能不会启动清扫。",
+      "source": "mock-shop/yanzhou-z8-pro/faq.html#locate"
+    }
+  ]
+}

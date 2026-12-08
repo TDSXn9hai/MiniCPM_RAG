@@ -1,0 +1,247 @@
+{
+  "version": 1,
+  "name": "ecommerce_robot_vacuum_60_paraphrase",
+  "knowledge_path": "knowledge/ecommerce_robot_vacuum.json",
+  "paraphrases": [
+    {
+      "source_id": "single-01-battery",
+      "question": "电池从零充到满要花多久？"
+    },
+    {
+      "source_id": "single-02-warranty",
+      "question": "这台机器整机提供几年保修？"
+    },
+    {
+      "source_id": "single-03-shipping",
+      "question": "双十二活动付款以后，最晚多久能安排发出？"
+    },
+    {
+      "source_id": "single-04-station-dust",
+      "question": "基站里的集尘袋能装多少升垃圾？"
+    },
+    {
+      "source_id": "single-05-schedule",
+      "question": "App里最多可以创建多少条预约清扫？"
+    },
+    {
+      "source_id": "single-06-mopping",
+      "question": "擦地时两个拖布一分钟能旋转多少圈？"
+    },
+    {
+      "source_id": "single-07-navigation",
+      "question": "App允许保存多少个不同楼层的平面图？"
+    },
+    {
+      "source_id": "single-08-price-protection",
+      "question": "官方降价后，从收货日算起多少天内可以申请差额补偿？"
+    },
+    {
+      "source_id": "single-09-voice",
+      "question": "喊哪句话能叫醒这台机器的语音助手？"
+    },
+    {
+      "source_id": "single-10-noise",
+      "question": "在最低噪音的工作档位，声音大约多少分贝？"
+    },
+    {
+      "source_id": "single-11-overview",
+      "question": "Z8 Pro外观有哪些颜色可供购买？"
+    },
+    {
+      "source_id": "single-12-price",
+      "question": "官方促销结束、按正常零售价购买Z8标准版需要花多少？"
+    },
+    {
+      "source_id": "single-13-promo-1212",
+      "question": "双十二用掉优惠券后，Z8标准版最终支付金额是多少？"
+    },
+    {
+      "source_id": "single-14-trade-in",
+      "question": "把旧机器交给商家回收，换新时最多可以减掉多少费用？"
+    },
+    {
+      "source_id": "single-15-suction",
+      "question": "把吸力切到强力模式时，最大吸力参数为多少帕？"
+    },
+    {
+      "source_id": "single-16-brush",
+      "question": "胶毛一体防缠绕滚刷的横向尺寸是多少厘米？"
+    },
+    {
+      "source_id": "single-17-carpet",
+      "question": "机器行驶到地毯上时，会把两个拖布离开地面多少毫米？"
+    },
+    {
+      "source_id": "single-18-size",
+      "question": "只算机器人本体、不计基站的重量是多少千克？"
+    },
+    {
+      "source_id": "single-19-station-placement",
+      "question": "把充电基站安装好后，前方需要空出多大距离？"
+    },
+    {
+      "source_id": "single-20-station-water",
+      "question": "拖布自清洁完成后，系统预设会用热风烘多久？"
+    },
+    {
+      "source_id": "single-21-detergent",
+      "question": "基站里的地面清洁液储液盒有多少毫升容量？"
+    },
+    {
+      "source_id": "single-22-plumbing",
+      "question": "安装上下水组件时，供水阀门离基站不能超过几米？"
+    },
+    {
+      "source_id": "single-23-obstacle",
+      "question": "前置摄像头和AI避障一共能够辨认多少种常见物件？"
+    },
+    {
+      "source_id": "single-24-threshold",
+      "question": "机器人底盘下面装了多少个防止跌落的检测器？"
+    },
+    {
+      "source_id": "single-25-pet",
+      "question": "打开宠物模式以后，机器人遇到宠物排便会保持多大距离？"
+    },
+    {
+      "source_id": "single-26-app-wifi",
+      "question": "同一个账号下，这台设备最多能添加多少个家庭成员共同使用？"
+    },
+    {
+      "source_id": "single-27-package",
+      "question": "全新未拆封的整箱货，毛重大约是多少千克？"
+    },
+    {
+      "source_id": "single-28-consumables",
+      "question": "官方单独出售一个防缠绕滚刷的价格是多少？"
+    },
+    {
+      "source_id": "single-29-maintenance",
+      "question": "滤网用清水冲净以后，需要放置风干多长时间才能重新安装？"
+    },
+    {
+      "source_id": "single-30-indicator",
+      "question": "如果机身上的红灯一直闪，它是在提示什么状态？"
+    },
+    {
+      "source_id": "single-31-power",
+      "question": "Z8 Pro机器人本体工作的额定电功率是多少瓦？"
+    },
+    {
+      "source_id": "single-32-compare",
+      "question": "同样条件下，Z8标准版一次充电能工作多少分钟？"
+    },
+    {
+      "source_id": "single-33-return",
+      "question": "无人为损坏且选择七天无理由退货时，运费保险最多补偿多少？"
+    },
+    {
+      "source_id": "single-34-invoice",
+      "question": "企业客户确认收货后，增值税专用发票要等几个工作日才会寄出？"
+    },
+    {
+      "source_id": "single-35-service",
+      "question": "品牌在全国多少座城市设有线下售后维修点？"
+    },
+    {
+      "source_id": "single-36-child-lock",
+      "question": "为了防止儿童误按，长按基站童锁按键多长时间可以锁定？"
+    },
+    {
+      "source_id": "single-37-history",
+      "question": "App保存的历史清洁任务最多保留多少条？"
+    },
+    {
+      "source_id": "single-38-spot",
+      "question": "使用定点清洁模式时，以机器人为中心覆盖的正方形边长有多长？"
+    },
+    {
+      "source_id": "single-39-firmware",
+      "question": "机器留在充电座上做固件升级，电池剩余量至少要达到多少百分比？"
+    },
+    {
+      "source_id": "single-40-locate",
+      "question": "从App发出找回指令，机器人会响铃多少下？"
+    },
+    {
+      "source_id": "composite-01-price-overview",
+      "question": "Z8 Pro的正常零售价是多少，机身提供哪些颜色？"
+    },
+    {
+      "source_id": "composite-02-promo-trade-in",
+      "question": "双十二用券后的标准版价格是多少，以旧换新还能减多少？"
+    },
+    {
+      "source_id": "composite-03-protection-return",
+      "question": "降价后多少天内能申请保价，七天无理由退货的运费险上限是多少？"
+    },
+    {
+      "source_id": "composite-04-shipping-warranty",
+      "question": "官方店通常付款后多久安排发货，整机质保覆盖几年？"
+    },
+    {
+      "source_id": "composite-05-battery-compare",
+      "question": "标准版电池能用多少分钟，Z8 Pro把电充满需要几小时？"
+    },
+    {
+      "source_id": "composite-06-suction-noise",
+      "question": "强力模式吸力参数是多少帕，最低噪音档的声音有多大？"
+    },
+    {
+      "source_id": "composite-07-brush-mopping",
+      "question": "防缠绕滚刷宽度是多少厘米，双拖布一分钟转多少圈？"
+    },
+    {
+      "source_id": "composite-08-carpet-threshold",
+      "question": "识别到地毯后拖布会升离地面多少毫米，双层门槛最高能过多高？"
+    },
+    {
+      "source_id": "composite-09-size-placement",
+      "question": "机器人本体有多重，安装基站时前方要留出多少空间？"
+    },
+    {
+      "source_id": "composite-10-dust-water",
+      "question": "一次性集尘袋有多大容量，基站默认会把拖布烘干多久？"
+    },
+    {
+      "source_id": "composite-11-detergent-plumbing",
+      "question": "基站能存放多少清洁液，上下水版供水口距离限制是多少米？"
+    },
+    {
+      "source_id": "composite-12-navigation-obstacle",
+      "question": "可保存几个楼层的建图数据，AI避障可以认出多少种障碍？"
+    },
+    {
+      "source_id": "composite-13-pet-app-wifi",
+      "question": "在宠物区域会与粪便保持多远，多少名家庭成员能共同控制设备？"
+    },
+    {
+      "source_id": "composite-14-voice-schedule",
+      "question": "语音助手要喊什么开启词，最多能安排多少条定时清扫？"
+    },
+    {
+      "source_id": "composite-15-package-consumables",
+      "question": "包装箱总重量是多少公斤，单独购买一个主刷要花多少元？"
+    },
+    {
+      "source_id": "composite-16-maintenance-indicator",
+      "question": "滤网清洁后需要风干多久，红灯闪烁通常提示什么故障？"
+    },
+    {
+      "source_id": "composite-17-power-service",
+      "question": "机器人本体额定功率多少瓦，线下售后点覆盖多少个城市？"
+    },
+    {
+      "source_id": "composite-18-child-lock-history",
+      "question": "锁定机身的童锁键需要按多久，App中历史清扫记录最多保留几条？"
+    },
+    {
+      "source_id": "composite-19-spot-firmware",
+      "question": "正方形定点清扫区域边长多少米，固件升级时最低电量要求是多少？"
+    },
+    {
+      "source_id": "composite-20-locate-invoice",
+      "question": "App找回机器人时会响几声，企业增值税专用发票多久寄出？"
+    }
+  ]
+}

@@ -1,0 +1,827 @@
+{
+  "version": 1,
+  "name": "ecommerce_robot_vacuum_machine_paraphrase_60",
+  "knowledge_path": "knowledge/ecommerce_robot_vacuum.json",
+  "questions": [
+    {
+      "id": "single-01-battery-machine",
+      "source_id": "single-01-battery",
+      "question": "电池从零充到满要花多久？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-battery",
+          "reference": "约4小时",
+          "pattern": "(4|四)个?(小时|钟头)"
+        }
+      ]
+    },
+    {
+      "id": "single-02-warranty-machine",
+      "source_id": "single-02-warranty",
+      "question": "这台机器整机提供几年保修？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-warranty",
+          "reference": "2年",
+          "pattern": "(两|二|2)年"
+        }
+      ]
+    },
+    {
+      "id": "single-03-shipping-machine",
+      "source_id": "single-03-shipping",
+      "question": "双十二活动付款以后，最晚多久能安排发出？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-shipping",
+          "reference": "72小时内",
+          "pattern": "(72|七十二)个?小时|(3|三)天"
+        }
+      ]
+    },
+    {
+      "id": "single-04-station-dust-machine",
+      "source_id": "single-04-station-dust",
+      "question": "基站里的集尘袋能装多少升垃圾？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-station-dust",
+          "reference": "3升",
+          "pattern": "(3|三)升"
+        }
+      ]
+    },
+    {
+      "id": "single-05-schedule-machine",
+      "source_id": "single-05-schedule",
+      "question": "App里最多可以创建多少条预约清扫？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-schedule",
+          "reference": "10个",
+          "pattern": "(10|十)个"
+        }
+      ]
+    },
+    {
+      "id": "single-06-mopping-machine",
+      "source_id": "single-06-mopping",
+      "question": "擦地时两个拖布一分钟能旋转多少圈？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-mopping",
+          "reference": "每分钟200转",
+          "pattern": "(200|两百|二百)转"
+        }
+      ]
+    },
+    {
+      "id": "single-07-navigation-machine",
+      "source_id": "single-07-navigation",
+      "question": "App允许保存多少个不同楼层的平面图？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-navigation",
+          "reference": "4张",
+          "pattern": "(4|四)(张|层|个|幅)"
+        }
+      ]
+    },
+    {
+      "id": "single-08-price-protection-machine",
+      "source_id": "single-08-price-protection",
+      "question": "官方降价后，从收货日算起多少天内可以申请差额补偿？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-price-protection",
+          "reference": "30天",
+          "pattern": "(30|三十)天"
+        }
+      ]
+    },
+    {
+      "id": "single-09-voice-machine",
+      "source_id": "single-09-voice",
+      "question": "喊哪句话能叫醒这台机器的语音助手？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-voice",
+          "reference": "小舟小舟",
+          "pattern": "小[舟周州]小[舟周州]"
+        }
+      ]
+    },
+    {
+      "id": "single-10-noise-machine",
+      "source_id": "single-10-noise",
+      "question": "在最低噪音的工作档位，声音大约多少分贝？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-noise",
+          "reference": "约52分贝",
+          "pattern": "(52|五十二)分贝"
+        }
+      ]
+    },
+    {
+      "id": "single-11-overview-machine",
+      "source_id": "single-11-overview",
+      "question": "Z8 Pro外观有哪些颜色可供购买？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-overview",
+          "reference": "月岩白和深空灰",
+          "pattern": "(?=.*月[岩颜]白)(?=.*深空灰)"
+        }
+      ]
+    },
+    {
+      "id": "single-12-price-machine",
+      "source_id": "single-12-price",
+      "question": "官方促销结束、按正常零售价购买Z8标准版需要花多少？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-price",
+          "reference": "2999元",
+          "pattern": "(2999|[两二]千九百九十九)(元|块)"
+        }
+      ]
+    },
+    {
+      "id": "single-13-promo-1212-machine",
+      "source_id": "single-13-promo-1212",
+      "question": "双十二用掉优惠券后，Z8标准版最终支付金额是多少？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-promo-1212",
+          "reference": "2599元",
+          "pattern": "(2599|[两二]千五百九十九)(元|块)"
+        }
+      ]
+    },
+    {
+      "id": "single-14-trade-in-machine",
+      "source_id": "single-14-trade-in",
+      "question": "把旧机器交给商家回收，换新时最多可以减掉多少费用？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-trade-in",
+          "reference": "500元",
+          "pattern": "(500|五百)(元|块)"
+        }
+      ]
+    },
+    {
+      "id": "single-15-suction-machine",
+      "source_id": "single-15-suction",
+      "question": "把吸力切到强力模式时，最大吸力参数为多少帕？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-suction",
+          "reference": "6000帕",
+          "pattern": "(6000|六千)帕"
+        }
+      ]
+    },
+    {
+      "id": "single-16-brush-machine",
+      "source_id": "single-16-brush",
+      "question": "胶毛一体防缠绕滚刷的横向尺寸是多少厘米？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-brush",
+          "reference": "18厘米",
+          "pattern": "(18|十八)(厘米|公分)"
+        }
+      ]
+    },
+    {
+      "id": "single-17-carpet-machine",
+      "source_id": "single-17-carpet",
+      "question": "机器行驶到地毯上时，会把两个拖布离开地面多少毫米？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-carpet",
+          "reference": "10毫米",
+          "pattern": "(10|十)毫米|(1|一)(厘米|公分)"
+        }
+      ]
+    },
+    {
+      "id": "single-18-size-machine",
+      "source_id": "single-18-size",
+      "question": "只算机器人本体、不计基站的重量是多少千克？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-size",
+          "reference": "4.2公斤",
+          "pattern": "(4[.]2|四点二)(公斤|千克)"
+        }
+      ]
+    },
+    {
+      "id": "single-19-station-placement-machine",
+      "source_id": "single-19-station-placement",
+      "question": "把充电基站安装好后，前方需要空出多大距离？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-station-placement",
+          "reference": "1.5米",
+          "pattern": "(1[.]5|一点五)米|一米(半|五)|150厘米"
+        }
+      ]
+    },
+    {
+      "id": "single-20-station-water-machine",
+      "source_id": "single-20-station-water",
+      "question": "拖布自清洁完成后，系统预设会用热风烘多久？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-station-water",
+          "reference": "3小时",
+          "pattern": "(3|三)个?小时"
+        }
+      ]
+    },
+    {
+      "id": "single-21-detergent-machine",
+      "source_id": "single-21-detergent",
+      "question": "基站里的地面清洁液储液盒有多少毫升容量？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-detergent",
+          "reference": "400毫升",
+          "pattern": "(400|四百)毫升"
+        }
+      ]
+    },
+    {
+      "id": "single-22-plumbing-machine",
+      "source_id": "single-22-plumbing",
+      "question": "安装上下水组件时，供水阀门离基站不能超过几米？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-plumbing",
+          "reference": "1.5米以内",
+          "pattern": "(1[.]5|一点五)米|一米(半|五)"
+        }
+      ]
+    },
+    {
+      "id": "single-23-obstacle-machine",
+      "source_id": "single-23-obstacle",
+      "question": "前置摄像头和AI避障一共能够辨认多少种常见物件？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-obstacle",
+          "reference": "63类",
+          "pattern": "(63|六十三)(种|类)"
+        }
+      ]
+    },
+    {
+      "id": "single-24-threshold-machine",
+      "source_id": "single-24-threshold",
+      "question": "机器人底盘下面装了多少个防止跌落的检测器？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-threshold",
+          "reference": "6个",
+          "pattern": "(6|六)个"
+        }
+      ]
+    },
+    {
+      "id": "single-25-pet-machine",
+      "source_id": "single-25-pet",
+      "question": "打开宠物模式以后，机器人遇到宠物排便会保持多大距离？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-pet",
+          "reference": "15厘米",
+          "pattern": "(15|十五)(厘米|公分)"
+        }
+      ]
+    },
+    {
+      "id": "single-26-app-wifi-machine",
+      "source_id": "single-26-app-wifi",
+      "question": "同一个账号下，这台设备最多能添加多少个家庭成员共同使用？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-app-wifi",
+          "reference": "5个",
+          "pattern": "(5|五)(人|个|名|位)"
+        }
+      ]
+    },
+    {
+      "id": "single-27-package-machine",
+      "source_id": "single-27-package",
+      "question": "全新未拆封的整箱货，毛重大约是多少千克？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-package",
+          "reference": "18公斤",
+          "pattern": "(18|十八)(公斤|千克)"
+        }
+      ]
+    },
+    {
+      "id": "single-28-consumables-machine",
+      "source_id": "single-28-consumables",
+      "question": "官方单独出售一个防缠绕滚刷的价格是多少？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-consumables",
+          "reference": "69元",
+          "pattern": "(69|六十九)(元|块)"
+        }
+      ]
+    },
+    {
+      "id": "single-29-maintenance-machine",
+      "source_id": "single-29-maintenance",
+      "question": "滤网用清水冲净以后，需要放置风干多长时间才能重新安装？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-maintenance",
+          "reference": "24小时",
+          "pattern": "(24|二十四)个?小时|一(整)?天"
+        }
+      ]
+    },
+    {
+      "id": "single-30-indicator-machine",
+      "source_id": "single-30-indicator",
+      "question": "如果机身上的红灯一直闪，它是在提示什么状态？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-indicator",
+          "reference": "故障",
+          "pattern": "故障|异常"
+        }
+      ]
+    },
+    {
+      "id": "single-31-power-machine",
+      "source_id": "single-31-power",
+      "question": "Z8 Pro机器人本体工作的额定电功率是多少瓦？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-power",
+          "reference": "65瓦",
+          "pattern": "(65|六十五)瓦"
+        }
+      ]
+    },
+    {
+      "id": "single-32-compare-machine",
+      "source_id": "single-32-compare",
+      "question": "同样条件下，Z8标准版一次充电能工作多少分钟？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-compare",
+          "reference": "150分钟",
+          "pattern": "(150|一百五十)分钟|两个半小时"
+        }
+      ]
+    },
+    {
+      "id": "single-33-return-machine",
+      "source_id": "single-33-return",
+      "question": "无人为损坏且选择七天无理由退货时，运费保险最多补偿多少？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-return",
+          "reference": "25元",
+          "pattern": "(25|二十五)(元|块)"
+        }
+      ]
+    },
+    {
+      "id": "single-34-invoice-machine",
+      "source_id": "single-34-invoice",
+      "question": "企业客户确认收货后，增值税专用发票要等几个工作日才会寄出？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-invoice",
+          "reference": "7个工作日",
+          "pattern": "(7|七)个?工作日"
+        }
+      ]
+    },
+    {
+      "id": "single-35-service-machine",
+      "source_id": "single-35-service",
+      "question": "品牌在全国多少座城市设有线下售后维修点？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-service",
+          "reference": "320个城市",
+          "pattern": "(320|三百二十)个?城市"
+        }
+      ]
+    },
+    {
+      "id": "single-36-child-lock-machine",
+      "source_id": "single-36-child-lock",
+      "question": "为了防止儿童误按，长按基站童锁按键多长时间可以锁定？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-child-lock",
+          "reference": "5秒",
+          "pattern": "(5|五)秒"
+        }
+      ]
+    },
+    {
+      "id": "single-37-history-machine",
+      "source_id": "single-37-history",
+      "question": "App保存的历史清洁任务最多保留多少条？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-history",
+          "reference": "60条",
+          "pattern": "(60|六十)条"
+        }
+      ]
+    },
+    {
+      "id": "single-38-spot-machine",
+      "source_id": "single-38-spot",
+      "question": "使用定点清洁模式时，以机器人为中心覆盖的正方形边长有多长？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-spot",
+          "reference": "1.6米",
+          "pattern": "(1[.]6|一点六)米|一米六"
+        }
+      ]
+    },
+    {
+      "id": "single-39-firmware-machine",
+      "source_id": "single-39-firmware",
+      "question": "机器留在充电座上做固件升级，电池剩余量至少要达到多少百分比？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-firmware",
+          "reference": "50%",
+          "pattern": "50%|百分之(50|五十)|一半"
+        }
+      ]
+    },
+    {
+      "id": "single-40-locate-machine",
+      "source_id": "single-40-locate",
+      "question": "从App发出找回指令，机器人会响铃多少下？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-locate",
+          "reference": "3次",
+          "pattern": "(3|三)(次|声|下)"
+        }
+      ]
+    },
+    {
+      "id": "composite-01-price-overview-machine",
+      "source_id": "composite-01-price-overview",
+      "question": "Z8 Pro的正常零售价是多少，机身提供哪些颜色？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-price",
+          "reference": "4299元",
+          "pattern": "(4299|[四4]千二百九十九)(元|块)"
+        },
+        {
+          "document_id": "ecom-z8-overview",
+          "reference": "月岩白和深空灰",
+          "pattern": "(?=.*月[岩颜]白)(?=.*深空灰)"
+        }
+      ]
+    },
+    {
+      "id": "composite-02-promo-trade-in-machine",
+      "source_id": "composite-02-promo-trade-in",
+      "question": "双十二用券后的标准版价格是多少，以旧换新还能减多少？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-promo-1212",
+          "reference": "2599元",
+          "pattern": "(2599|[两二]千五百九十九)(元|块)"
+        },
+        {
+          "document_id": "ecom-z8-trade-in",
+          "reference": "最多抵500元",
+          "pattern": "(500|五百)(元|块)"
+        }
+      ]
+    },
+    {
+      "id": "composite-03-protection-return-machine",
+      "source_id": "composite-03-protection-return",
+      "question": "降价后多少天内能申请保价，七天无理由退货的运费险上限是多少？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-price-protection",
+          "reference": "30天",
+          "pattern": "(30|三十)天"
+        },
+        {
+          "document_id": "ecom-z8-return",
+          "reference": "25元",
+          "pattern": "(25|二十五)(元|块)"
+        }
+      ]
+    },
+    {
+      "id": "composite-04-shipping-warranty-machine",
+      "source_id": "composite-04-shipping-warranty",
+      "question": "官方店通常付款后多久安排发货，整机质保覆盖几年？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-shipping",
+          "reference": "48小时内",
+          "pattern": "(48|四十八)个?小时"
+        },
+        {
+          "document_id": "ecom-z8-warranty",
+          "reference": "2年",
+          "pattern": "(两|二|2)年"
+        }
+      ]
+    },
+    {
+      "id": "composite-05-battery-compare-machine",
+      "source_id": "composite-05-battery-compare",
+      "question": "标准版电池能用多少分钟，Z8 Pro把电充满需要几小时？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-compare",
+          "reference": "标准版续航150分钟",
+          "pattern": "(150|一百五十)分钟"
+        },
+        {
+          "document_id": "ecom-z8-battery",
+          "reference": "充满约4小时",
+          "pattern": "(4|四)个?(小时|钟头)"
+        }
+      ]
+    },
+    {
+      "id": "composite-06-suction-noise-machine",
+      "source_id": "composite-06-suction-noise",
+      "question": "强力模式吸力参数是多少帕，最低噪音档的声音有多大？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-suction",
+          "reference": "6000帕",
+          "pattern": "(6000|六千)帕"
+        },
+        {
+          "document_id": "ecom-z8-noise",
+          "reference": "约52分贝",
+          "pattern": "(52|五十二)分贝"
+        }
+      ]
+    },
+    {
+      "id": "composite-07-brush-mopping-machine",
+      "source_id": "composite-07-brush-mopping",
+      "question": "防缠绕滚刷宽度是多少厘米，双拖布一分钟转多少圈？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-brush",
+          "reference": "18厘米",
+          "pattern": "(18|十八)(厘米|公分)"
+        },
+        {
+          "document_id": "ecom-z8-mopping",
+          "reference": "每分钟200转",
+          "pattern": "(200|两百|二百)转"
+        }
+      ]
+    },
+    {
+      "id": "composite-08-carpet-threshold-machine",
+      "source_id": "composite-08-carpet-threshold",
+      "question": "识别到地毯后拖布会升离地面多少毫米，双层门槛最高能过多高？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-carpet",
+          "reference": "抬高10毫米",
+          "pattern": "(10|十)毫米"
+        },
+        {
+          "document_id": "ecom-z8-threshold",
+          "reference": "双层门槛总高4厘米",
+          "pattern": "(4|四)(厘米|公分)"
+        }
+      ]
+    },
+    {
+      "id": "composite-09-size-placement-machine",
+      "source_id": "composite-09-size-placement",
+      "question": "机器人本体有多重，安装基站时前方要留出多少空间？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-size",
+          "reference": "4.2公斤",
+          "pattern": "(4[.]2|四点二)(公斤|千克)"
+        },
+        {
+          "document_id": "ecom-z8-station-placement",
+          "reference": "正前方1.5米",
+          "pattern": "(1[.]5|一点五)米|一米(半|五)"
+        }
+      ]
+    },
+    {
+      "id": "composite-10-dust-water-machine",
+      "source_id": "composite-10-dust-water",
+      "question": "一次性集尘袋有多大容量，基站默认会把拖布烘干多久？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-station-dust",
+          "reference": "3升",
+          "pattern": "(3|三)升"
+        },
+        {
+          "document_id": "ecom-z8-station-water",
+          "reference": "默认烘干3小时",
+          "pattern": "(3|三)个?小时"
+        }
+      ]
+    },
+    {
+      "id": "composite-11-detergent-plumbing-machine",
+      "source_id": "composite-11-detergent-plumbing",
+      "question": "基站能存放多少清洁液，上下水版供水口距离限制是多少米？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-detergent",
+          "reference": "400毫升",
+          "pattern": "(400|四百)毫升"
+        },
+        {
+          "document_id": "ecom-z8-plumbing",
+          "reference": "1.5米以内",
+          "pattern": "(1[.]5|一点五)米|一米(半|五)"
+        }
+      ]
+    },
+    {
+      "id": "composite-12-navigation-obstacle-machine",
+      "source_id": "composite-12-navigation-obstacle",
+      "question": "可保存几个楼层的建图数据，AI避障可以认出多少种障碍？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-navigation",
+          "reference": "4张",
+          "pattern": "(4|四)(张|层|个|幅)"
+        },
+        {
+          "document_id": "ecom-z8-obstacle",
+          "reference": "63类",
+          "pattern": "(63|六十三)(种|类)"
+        }
+      ]
+    },
+    {
+      "id": "composite-13-pet-app-wifi-machine",
+      "source_id": "composite-13-pet-app-wifi",
+      "question": "在宠物区域会与粪便保持多远，多少名家庭成员能共同控制设备？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-pet",
+          "reference": "15厘米",
+          "pattern": "(15|十五)(厘米|公分)"
+        },
+        {
+          "document_id": "ecom-z8-app-wifi",
+          "reference": "共享给5位家庭成员",
+          "pattern": "(5|五)(人|个|名|位)"
+        }
+      ]
+    },
+    {
+      "id": "composite-14-voice-schedule-machine",
+      "source_id": "composite-14-voice-schedule",
+      "question": "语音助手要喊什么开启词，最多能安排多少条定时清扫？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-voice",
+          "reference": "小舟小舟",
+          "pattern": "小[舟周州].{0,2}小[舟周州]"
+        },
+        {
+          "document_id": "ecom-z8-schedule",
+          "reference": "10个定时任务",
+          "pattern": "(10|十)个"
+        }
+      ]
+    },
+    {
+      "id": "composite-15-package-consumables-machine",
+      "source_id": "composite-15-package-consumables",
+      "question": "包装箱总重量是多少公斤，单独购买一个主刷要花多少元？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-package",
+          "reference": "18公斤",
+          "pattern": "(18|十八)(公斤|千克)"
+        },
+        {
+          "document_id": "ecom-z8-consumables",
+          "reference": "主刷69元",
+          "pattern": "(69|六十九)(元|块)"
+        }
+      ]
+    },
+    {
+      "id": "composite-16-maintenance-indicator-machine",
+      "source_id": "composite-16-maintenance-indicator",
+      "question": "滤网清洁后需要风干多久，红灯闪烁通常提示什么故障？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-maintenance",
+          "reference": "晾干24小时",
+          "pattern": "(24|二十四)个?小时|一(整)?天"
+        },
+        {
+          "document_id": "ecom-z8-indicator",
+          "reference": "故障",
+          "pattern": "故障|异常"
+        }
+      ]
+    },
+    {
+      "id": "composite-17-power-service-machine",
+      "source_id": "composite-17-power-service",
+      "question": "机器人本体额定功率多少瓦，线下售后点覆盖多少个城市？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-power",
+          "reference": "65瓦",
+          "pattern": "(65|六十五)瓦"
+        },
+        {
+          "document_id": "ecom-z8-service",
+          "reference": "320个城市",
+          "pattern": "(320|三百二十)个?城市"
+        }
+      ]
+    },
+    {
+      "id": "composite-18-child-lock-history-machine",
+      "source_id": "composite-18-child-lock-history",
+      "question": "锁定机身的童锁键需要按多久，App中历史清扫记录最多保留几条？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-child-lock",
+          "reference": "长按5秒",
+          "pattern": "(5|五)秒"
+        },
+        {
+          "document_id": "ecom-z8-history",
+          "reference": "60条记录",
+          "pattern": "(60|六十)条"
+        }
+      ]
+    },
+    {
+      "id": "composite-19-spot-firmware-machine",
+      "source_id": "composite-19-spot-firmware",
+      "question": "正方形定点清扫区域边长多少米，固件升级时最低电量要求是多少？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-spot",
+          "reference": "边长1.6米",
+          "pattern": "(1[.]6|一点六)米|一米六"
+        },
+        {
+          "document_id": "ecom-z8-firmware",
+          "reference": "电量50%",
+          "pattern": "50%|百分之(50|五十)|一半"
+        }
+      ]
+    },
+    {
+      "id": "composite-20-locate-invoice-machine",
+      "source_id": "composite-20-locate-invoice",
+      "question": "App找回机器人时会响几声，企业增值税专用发票多久寄出？",
+      "expected": [
+        {
+          "document_id": "ecom-z8-locate",
+          "reference": "响铃3次",
+          "pattern": "(3|三)(次|声|下)"
+        },
+        {
+          "document_id": "ecom-z8-invoice",
+          "reference": "7个工作日",
+          "pattern": "(7|七)个?工作日"
+        }
+      ]
+    }
+  ]
+}
