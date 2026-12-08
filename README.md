@@ -125,10 +125,10 @@ MiniCPM owner：音频 AUDIO + force_listen → 等待时静音 AUDIO + force_li
 
 更多资料：
 
-- [异步同卡实现验证](ASYNC_AUDIO_RAG_REPORT.md)：最新实现、重叠时间线及真实结果。
-- [AUDIO 门控与换行对照](AUDIO_GATE_NEWLINE_REPORT.md)、[末段混合输入对照](AUDIO_TAIL_RAG_REPORT.md)。
-- [旧版 RAG 验证记录](RAG_REPORT.md)：串行/独立 TEXT 入口的历史结果。
-- [原官方入口实验说明](PROBE_README.md)及[详细报告](REPORT.md)：包含混合输入问题的对照。
+- [异步同卡实现验证](report/1116-ASYNC_AUDIO_RAG_REPORT.md)：最新实现、重叠时间线及真实结果。
+- [AUDIO 门控与换行对照](report/1116-AUDIO_GATE_NEWLINE_REPORT.md)、[末段混合输入对照](report/1116-AUDIO_TAIL_RAG_REPORT.md)。
+- [旧版 RAG 验证记录](report/1116-RAG_REPORT.md)：串行/独立 TEXT 入口的历史结果。
+- [原官方入口实验说明](PROBE_README.md)及[详细报告](report/1116-REPORT.md)：包含混合输入问题的对照。
 - `outputs/` 下的路径是历史运行记录位置，原始输出不随仓库上传。
 
 本仓库是从 avatar_full/minicpm_official_rag_test 整理的独立版本。
@@ -166,9 +166,15 @@ python probe_audio_gate_newline.py --audio /path/to/question.wav --asr-model /pa
 本次从 omni_bench_eval/minicpm_official_rag_test 同步四个文件的行为变化：
 async_audio_rag.py、official_runtime.py、rag_pipeline.py 和音频流水线测试。
 
-- 默认 title_only=True：仅标题建立TF-IDF索引，双字过滤也仅比较标题，正文仍作为证据返回。
+- 默认 title_only=True：仅对标题建立索引，正文仍作为证据返回。
 - CLI新增 --full-text 显式使用标题+正文检索；API可用 RetrievalConfig(title_only=False)。
   差旅样例问题“上海出差住宿能报多少”需 --full-text，否则默认标题检索可能无命中。
+- 默认检索后端保持 TF-IDF。可添加 `--retrieval-backend embedding` 使用本地
+  `models/bge-small-zh-v1.5`，并可用 `--split-subquestions` 对显式复合问题拆分后多路召回。
+- Web 控制台可在每轮请求中选择 TF-IDF 或向量后端，并单独开启复合题拆分。
+- 向量后端默认开启“词法兜底”，只允许 0.40 到 0.45 附近且具有足够 bigram
+  重合的候选进入证据，可在页面关闭以比较严格向量效果。
+- 后端对比入口为 `.venv/bin/python tests/evaluate_retrieval_backends.py`。
 - 音频路径无可用证据时仍注入空 reference，维持 AUDIO 注入门控后由模型决定回答或拒绝。
   返回 no_evidence=true、application_refusal_enabled=false、generation_called=true；
   status按正常结束及非空文字判定 answered/incomplete，不代表有证据或事实正确。

@@ -1,7 +1,8 @@
 # 官方 MiniCPM-o 全双工 text_list 独立验证
 
 已新增基于官方 `text_list` 的本地 RAG 检索和生成入口 `run_rag.py`。
-使用方法见 [RAG_GUIDE.md](RAG_GUIDE.md)，本次结果见 [RAG_REPORT.md](RAG_REPORT.md)。
+使用方法见 [RAG_GUIDE.md](RAG_GUIDE.md)，本次结果见
+[report/1116-RAG_REPORT.md](report/1116-RAG_REPORT.md)。
 以下内容保留原入口对照实验；其中 GPU 2 是此前实验记录。新增 RAG 验证使用 GPU 0。
 
 这是模型入口实验，不启动数字人、网关、浏览器或生产服务。源码来自
@@ -9,7 +10,7 @@
 `fb09628e98b1f55d8d5b863e0eccfcdd11bff499` 的 `modeling_minicpmo.py` 校验一致。
 本目录没有修改模型源码，没有使用原实验中的私有 knowledge injection 或 force-speak。
 
-完整结果见 [REPORT.md](REPORT.md)。
+完整结果见 [report/1116-REPORT.md](report/1116-REPORT.md)。
 
 ## 资源与隔离
 

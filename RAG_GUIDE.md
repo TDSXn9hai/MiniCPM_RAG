@@ -84,10 +84,59 @@ CLI 退出会依次关闭后台 worker、MiniCPM 和日志。
 
 ## 检索和接口
 
-rag_core.py 迁移原项目的字符2–4 gram TF-IDF、余弦相似度、证据卡及引用结构。
+rag_core.py 保留原项目的字符 2–4 gram TF-IDF、余弦相似度、证据卡及引用结构。
 RAGRetriever 检查知识 JSON、重复 ID，并在内容 SHA256 改变后重建索引。
-默认 `--top-k 3 --min-score 0.08 --min-shared-bigrams 2 --max-evidence-chars 900`。
-词面检索有误召回/漏召回和证据截断风险；分数不是置信概率，无语义重排或多轮问题改写。
+默认检索后端仍为 TF-IDF，参数为
+`--top-k 3 --min-shared-bigrams 2 --max-evidence-chars 900`。未显式设置
+`--min-score` 时，TF-IDF 使用 0.08，向量后端使用 0.45。
+
+可选向量后端使用本地 `BAAI/bge-small-zh-v1.5`，通过现有 Transformers 和
+PyTorch 执行 CLS pooling、L2 归一化和余弦相似度，不增加新推理依赖。
+40 条短文档直接保存在内存矩阵中，文档向量按知识库 SHA256、模型指纹和标题/正文模式缓存到
+`outputs/cache/retrieval_embeddings`。
+
+向量后端默认启用词法兜底。分数达到 0.45 的候选直接保留，0.40 到 0.45 之间的
+候选还需要和问题共享至少两个中文 bigram。该行为可通过
+`--no-embedding-lexical-rescue` 关闭，便于比较严格向量和带兜底向量。
+
+```bash
+# 整句向量
+.venv/bin/python run_rag.py \
+  --query '标准版续航是多少分钟，Z8 Pro从零充满要多久？' \
+  --knowledge knowledge/ecommerce_robot_vacuum.json \
+  --retrieve-only --full-text \
+  --retrieval-backend embedding
+
+# 向量检索加子问题拆分和多路召回
+.venv/bin/python run_rag.py \
+  --query '标准版续航是多少分钟，Z8 Pro从零充满要多久？' \
+  --knowledge knowledge/ecommerce_robot_vacuum.json \
+  --retrieve-only --full-text \
+  --retrieval-backend embedding \
+  --split-subquestions \
+  --embedding-lexical-rescue
+```
+
+向量模型离线目录默认为 `models/bge-small-zh-v1.5`。首次下载可执行：
+
+```bash
+HTTPS_PROXY=http://agent.baidu.com:8891 \
+HTTP_PROXY=http://agent.baidu.com:8891 \
+https_proxy=http://agent.baidu.com:8891 \
+http_proxy=http://agent.baidu.com:8891 \
+.venv/bin/huggingface-cli download BAAI/bge-small-zh-v1.5 \
+  --local-dir models/bge-small-zh-v1.5 \
+  --exclude '*.h5' '*.msgpack' '*.ot'
+```
+
+可以使用离线脚本同时比较 TF-IDF、整句向量和拆分向量：
+
+```bash
+.venv/bin/python tests/evaluate_retrieval_backends.py
+```
+
+结果中的 `backend`、`subquestion_split`、`subqueries`、`min_score`、
+`embedding_model` 和模型指纹会写入检索 trace。词法和向量分数都不是置信概率。
 
 - `ASRRetrievalWorker(LocalWhisperASR(...), retriever)`：后台 ASR 和检索，需 close。
 - `AsyncAudioRAGPipeline(worker, runtime).answer(audio, on_chunk=..., on_event=...)`：文件音频并行入口。
@@ -118,7 +167,8 @@ CUDA_VISIBLE_DEVICES=0 python -u tests/integration_rag.py \
   --output outputs/new_text_regression
 ```
 
-最新验证见 ASYNC_AUDIO_RAG_REPORT.md。RAG_REPORT.md 及 AUDIO_*_REPORT.md 保留历史实验，
+最新验证见 `report/1116-ASYNC_AUDIO_RAG_REPORT.md`。`report/1116-RAG_REPORT.md`
+及 `report/1116-AUDIO_*_REPORT.md` 保留历史实验，
 其中串行 ASR、独立 TEXT、音频空回答等描述对应旧实现，不代表当前调用顺序。
 
 本仓库不包含 model/、models/、outputs/。报告中的原工作区路径是历史记录；新环境以本指南和 README 的命令为准。
