@@ -100,6 +100,12 @@ button { font: inherit; }
 
 .tuning input { width: 74px; }
 
+.tuning .check-label input {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+}
+
 .status-pill {
   padding: 6px 10px;
   border-radius: 999px;

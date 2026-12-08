@@ -14,6 +14,7 @@ class KnowledgeDocument:
     title: str
     content: str
     source: str = ""
+    topic_id: str = ""
 
 
 @dataclass(frozen=True)
@@ -29,6 +30,7 @@ class Citation:
     source: str
     score: float
     document_id: str = ""
+    topic_id: str = ""
 
 
 @dataclass(frozen=True)
@@ -123,6 +125,7 @@ def build_evidence_card(
                 source=doc.source,
                 score=hit.score,
                 document_id=doc.id,
+                topic_id=doc.topic_id or doc.id,
             )
         )
         current_length += len(section) + 2

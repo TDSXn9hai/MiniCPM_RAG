@@ -70,6 +70,7 @@ def create_app(
     app.state.error = None
     app.state.warmup_lock = threading.Lock()
     app.state.qwen_asr_url = qwen_asr_url
+    default_retrieval = retrieval_config_factory()
 
     def get_pipeline():
         if app.state.pipeline is None:
@@ -128,6 +129,11 @@ def create_app(
                     "output_format": "pcm_f32le_24000",
                     "chunk_samples": 16000,
                     "audio_persistence": False,
+                    "retrieval_backend": default_retrieval.backend,
+                    "split_subquestions": default_retrieval.split_subquestions,
+                    "embedding_lexical_rescue": (
+                        default_retrieval.embedding_lexical_rescue
+                    ),
                 }
             )
         except WebSocketDisconnect:
@@ -181,9 +187,12 @@ def create_app(
                     retrieval_config = None
                     if retrieval:
                         try:
+                            min_score = retrieval.get("min_score")
                             retrieval_config = RetrievalConfig(
                                 top_k=int(retrieval.get("top_k", 3)),
-                                min_score=float(retrieval.get("min_score", 0.08)),
+                                min_score=(
+                                    float(min_score) if min_score is not None else None
+                                ),
                                 max_evidence_chars=int(
                                     retrieval.get("max_evidence_chars", 900)
                                 ),
@@ -191,6 +200,41 @@ def create_app(
                                     retrieval.get("min_shared_bigrams", 2)
                                 ),
                                 title_only=bool(retrieval.get("title_only", False)),
+                                backend=str(
+                                    retrieval.get("backend", default_retrieval.backend)
+                                ),
+                                embedding_model_path=str(retrieval.get(
+                                    "embedding_model_path",
+                                    default_retrieval.embedding_model_path,
+                                )),
+                                embedding_device=str(retrieval.get(
+                                    "embedding_device",
+                                    default_retrieval.embedding_device,
+                                )),
+                                embedding_batch_size=int(retrieval.get(
+                                    "embedding_batch_size",
+                                    default_retrieval.embedding_batch_size,
+                                )),
+                                embedding_query_prefix=str(retrieval.get(
+                                    "embedding_query_prefix",
+                                    default_retrieval.embedding_query_prefix,
+                                )),
+                                embedding_cache_dir=str(retrieval.get(
+                                    "embedding_cache_dir",
+                                    default_retrieval.embedding_cache_dir,
+                                )),
+                                split_subquestions=bool(retrieval.get(
+                                    "split_subquestions",
+                                    default_retrieval.split_subquestions,
+                                )),
+                                per_subquery_k=int(retrieval.get(
+                                    "per_subquery_k",
+                                    default_retrieval.per_subquery_k,
+                                )),
+                                embedding_lexical_rescue=bool(retrieval.get(
+                                    "embedding_lexical_rescue",
+                                    default_retrieval.embedding_lexical_rescue,
+                                )),
                             )
                         except (TypeError, ValueError) as exc:
                             protocol_error("invalid_retrieval_config", str(exc))
@@ -323,6 +367,29 @@ def _build_parser():
         help="index titles only",
     )
     parser.set_defaults(title_only=False)
+    parser.add_argument(
+        "--retrieval-backend", choices=("tfidf", "embedding"), default="tfidf",
+    )
+    parser.add_argument("--min-score", type=float, default=None)
+    parser.add_argument("--top-k", type=int, default=3)
+    parser.add_argument("--max-evidence-chars", type=int, default=900)
+    parser.add_argument(
+        "--embedding-model", type=Path,
+        default=root / "models/bge-small-zh-v1.5",
+    )
+    parser.add_argument("--embedding-device", default="cpu")
+    parser.add_argument("--embedding-batch-size", type=int, default=32)
+    parser.add_argument(
+        "--embedding-cache", type=Path,
+        default=root / "outputs/cache/retrieval_embeddings",
+    )
+    parser.add_argument("--split-subquestions", action="store_true")
+    parser.add_argument("--per-subquery-k", type=int, default=3)
+    parser.add_argument(
+        "--embedding-lexical-rescue",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+    )
     parser.add_argument("--model-path", type=Path, default=root / "model")
     parser.add_argument("--ref-audio", type=Path, default=root / "assets/ref_audio.wav")
     parser.add_argument("--qwen-asr-url", default="http://127.0.0.1:18180")
@@ -350,7 +417,20 @@ def main() -> int:
             device=args.device,
         ),
         output_dir=args.output,
-        retrieval_config_factory=lambda: RetrievalConfig(title_only=args.title_only),
+        retrieval_config_factory=lambda: RetrievalConfig(
+            top_k=args.top_k,
+            min_score=args.min_score,
+            max_evidence_chars=args.max_evidence_chars,
+            title_only=args.title_only,
+            backend=args.retrieval_backend,
+            embedding_model_path=str(args.embedding_model),
+            embedding_device=args.embedding_device,
+            embedding_batch_size=args.embedding_batch_size,
+            embedding_cache_dir=str(args.embedding_cache),
+            split_subquestions=args.split_subquestions,
+            per_subquery_k=args.per_subquery_k,
+            embedding_lexical_rescue=args.embedding_lexical_rescue,
+        ),
         qwen_asr_url=args.qwen_asr_url,
     )
     if bool(args.ssl_certfile) != bool(args.ssl_keyfile):

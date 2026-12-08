@@ -85,9 +85,37 @@ def main():
     parser.add_argument("--knowledge", type=Path, default=ROOT / "knowledge/sample.json")
     parser.add_argument("--full-text", action="store_true", help="index title and content instead of title only")
     parser.add_argument("--top-k", type=int, default=3)
-    parser.add_argument("--min-score", type=float, default=0.08)
+    parser.add_argument(
+        "--retrieval-backend", choices=("tfidf", "embedding"), default="tfidf",
+        help="select the lexical TF-IDF or local dense embedding retriever",
+    )
+    parser.add_argument(
+        "--min-score", type=float, default=None,
+        help="override the backend default score threshold",
+    )
     parser.add_argument("--min-shared-bigrams", type=int, default=2)
     parser.add_argument("--max-evidence-chars", type=int, default=900)
+    parser.add_argument(
+        "--embedding-model", type=Path,
+        default=ROOT / "models/bge-small-zh-v1.5",
+    )
+    parser.add_argument("--embedding-device", default="cpu")
+    parser.add_argument("--embedding-batch-size", type=int, default=32)
+    parser.add_argument(
+        "--embedding-cache", type=Path,
+        default=ROOT / "outputs/cache/retrieval_embeddings",
+    )
+    parser.add_argument(
+        "--split-subquestions", action="store_true",
+        help="for embedding retrieval, split explicit multi-question text",
+    )
+    parser.add_argument("--per-subquery-k", type=int, default=3)
+    parser.add_argument(
+        "--embedding-lexical-rescue",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="allow near-threshold vector hits with lexical support",
+    )
     parser.add_argument("--retrieve-only", action="store_true", help="never loads the MiniCPM model")
     parser.add_argument("--model-path", type=Path, default=ROOT / "model")
     parser.add_argument("--ref-audio", type=Path, default=ROOT / "assets/ref_audio.wav")
@@ -120,8 +148,19 @@ def main():
         parser.error("ASR timeout and chunk size must be positive")
     try:
         config = RetrievalConfig(
-            args.top_k, args.min_score, args.max_evidence_chars, args.min_shared_bigrams,
-            title_only=not args.full_text
+            top_k=args.top_k,
+            min_score=args.min_score,
+            max_evidence_chars=args.max_evidence_chars,
+            min_shared_bigrams=args.min_shared_bigrams,
+            title_only=not args.full_text,
+            backend=args.retrieval_backend,
+            embedding_model_path=str(args.embedding_model),
+            embedding_device=args.embedding_device,
+            embedding_batch_size=args.embedding_batch_size,
+            embedding_cache_dir=str(args.embedding_cache),
+            split_subquestions=args.split_subquestions,
+            per_subquery_k=args.per_subquery_k,
+            embedding_lexical_rescue=args.embedding_lexical_rescue,
         )
         runtime = OfficialDuplexRuntime(
             model_path=args.model_path, ref_audio_path=args.ref_audio,
@@ -134,6 +173,7 @@ def main():
     if (out / "results.json").exists():
         parser.error(f"{out} already contains results.json; choose a new --output")
     retriever = RAGRetriever(args.knowledge, config)
+    retriever.prepare()
     pipeline = RAGPipeline(retriever, runtime)
     audio_worker = None
     audio_pipeline = None
@@ -153,6 +193,7 @@ def main():
     document = {
         "status": "running", "knowledge_path": str(retriever.path),
         "config": vars(config), "retrieve_only": args.retrieve_only,
+        "effective_min_score": config.effective_min_score,
         "model_path": str(args.model_path.resolve()),
         "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
         "model_load_s": None, "cases": [],

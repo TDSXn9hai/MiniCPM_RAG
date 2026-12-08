@@ -12,10 +12,16 @@
       <span class="brand-mark"></span>
       <div>
         <h1>语音 RAG 运行台</h1>
-        <p><span id="knowledgeName">squad_zh_25.json</span> · 1 秒 PCM · 全文检索</p>
+        <p><span id="knowledgeName">squad_zh_25.json</span> · 1 秒 PCM · 可配置检索</p>
       </div>
     </div>
     <div class="tuning">
+      <label>检索后端
+        <select id="retrievalBackend">
+          <option value="tfidf">TF-IDF</option>
+          <option value="embedding">向量</option>
+        </select>
+      </label>
       <label>模式
         <select id="retrievalMode">
           <option value="full">全文</option>
@@ -26,7 +32,15 @@
         <input id="topKInput" type="number" min="1" max="10" value="3">
       </label>
       <label>最低分
-        <input id="minScoreInput" type="number" min="0" max="1" step="0.01" value="0.08">
+        <input id="minScoreInput" type="number" min="0" max="1" step="0.01" placeholder="自动">
+      </label>
+      <label class="check-label">
+        <span>复合题拆分</span>
+        <input id="splitQuestionsInput" type="checkbox">
+      </label>
+      <label class="check-label">
+        <span>词法兜底</span>
+        <input id="lexicalRescueInput" type="checkbox" checked>
       </label>
     </div>
     <div class="top-actions">
@@ -54,7 +68,7 @@
         </div>
         <div class="stage" data-stage="retrieval">
           <span class="stage-light"></span>
-          <span><strong>TF-IDF 检索</strong><small>预检索 / 权威检索</small></span>
+          <span><strong>RAG 检索</strong><small>可切换 TF-IDF / 向量</small></span>
           <em>等待</em>
         </div>
         <div class="stage" data-stage="injection">

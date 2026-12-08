@@ -195,8 +195,20 @@ def test_health_reports_ready(tmp_path):
 
 def test_console_defaults_to_full_text_retrieval():
     args = _build_parser().parse_args([])
+    assert args.retrieval_backend == "tfidf"
+    assert args.split_subquestions is False
+    assert args.embedding_lexical_rescue is True
     assert args.title_only is False
     assert args.port == 8005
+
+
+def test_console_accepts_optional_vector_retrieval():
+    args = _build_parser().parse_args([
+        "--retrieval-backend", "embedding",
+        "--split-subquestions",
+    ])
+    assert args.retrieval_backend == "embedding"
+    assert args.split_subquestions is True
 
 
 def test_console_accepts_tls_files():
@@ -216,14 +228,22 @@ def test_input_start_applies_per_turn_retrieval_config(tmp_path):
             "type": "input.start",
             "sample_rate": 16000,
             "retrieval": {
+                "backend": "embedding",
                 "title_only": False,
                 "top_k": 5,
                 "min_score": 0.12,
                 "max_evidence_chars": 700,
+                "split_subquestions": True,
+                "per_subquery_k": 2,
+                "embedding_lexical_rescue": False,
             },
         })
         ws.receive_json()
     config = pipeline.turns[0].retrieval_config
+    assert config.backend == "embedding"
     assert config.top_k == 5
     assert config.min_score == 0.12
     assert config.title_only is False
+    assert config.split_subquestions is True
+    assert config.per_subquery_k == 2
+    assert config.embedding_lexical_rescue is False

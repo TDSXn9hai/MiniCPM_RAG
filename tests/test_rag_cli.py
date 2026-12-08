@@ -16,6 +16,8 @@ def test_retrieve_only_writes_citations_and_does_not_load_model(tmp_path):
     assert result.returncode == 0, result.stderr
     data = json.loads((tmp_path / "results.json").read_text())
     turn = data["cases"][0]
+    assert data["config"]["backend"] == "tfidf"
+    assert data["config"]["min_score"] is None
     assert turn["status"] == "retrieved"
     assert turn["citations"][0]["document_id"] == "travel-policy"
     assert turn["model_called"] is False

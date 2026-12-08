@@ -32,6 +32,23 @@ def test_retrieval_keeps_document_ids_sources_and_budget(tmp_path):
     assert result.evidence.citations[0].source == "travel.pdf#page=8"
     assert result.evidence.citations[0].document_id == "travel"
     assert len(result.evidence.text) <= 110
+    assert result.to_dict()["backend"] == "tfidf"
+    assert result.to_dict()["min_score"] == 0.08
+
+
+def test_retrieval_preserves_atomic_topic_ids(tmp_path):
+    path = tmp_path / "kb.json"
+    path.write_text(json.dumps({"documents": [{
+        "id": "travel-hotel-limit",
+        "topic_id": "travel",
+        "title": "上海差旅住宿报销",
+        "content": "上海住宿每晚最多报销六百元。",
+        "source": "travel.pdf#page=8",
+    }]}, ensure_ascii=False), encoding="utf-8")
+    result = RAGRetriever(path, RetrievalConfig(top_k=1)).retrieve("上海住宿报销")
+    assert result.hits[0].document.topic_id == "travel"
+    assert result.to_dict()["hits"][0]["topic_id"] == "travel"
+    assert result.evidence.citations[0].topic_id == "travel"
 
 
 def test_knowledge_update_rebuilds_index_without_restarting(tmp_path):

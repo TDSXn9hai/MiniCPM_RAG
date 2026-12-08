@@ -68,14 +68,24 @@ function formatSeconds(value) {
 }
 
 function retrievalOptions() {
+  const backend = $("#retrievalBackend").value;
   const topK = Math.max(1, Math.min(10, Number($("#topKInput").value) || 3));
-  const minScore = Math.max(0, Math.min(1, Number($("#minScoreInput").value) || 0));
+  const minScoreInput = $("#minScoreInput").value.trim();
+  const minScore = minScoreInput
+    ? Math.max(0, Math.min(1, Number(minScoreInput)))
+    : null;
   return {
+    backend,
     title_only: $("#retrievalMode").value === "title",
     top_k: topK,
     min_score: minScore,
     max_evidence_chars: 900,
     min_shared_bigrams: 2,
+    split_subquestions: backend === "embedding" && $("#splitQuestionsInput").checked,
+    per_subquery_k: 3,
+    embedding_lexical_rescue: (
+      backend === "embedding" && $("#lexicalRescueInput").checked
+    ),
   };
 }
 
@@ -283,6 +293,12 @@ function handleEvent(event) {
       resetButton.disabled = false;
       setConnection("链路在线", "ready");
       $("#knowledgeName").textContent = event.knowledge.split("/").pop();
+      $("#retrievalBackend").value = event.retrieval_backend || "tfidf";
+      $("#splitQuestionsInput").checked = Boolean(event.split_subquestions);
+      $("#lexicalRescueInput").checked = (
+        event.embedding_lexical_rescue !== false
+      );
+      syncRetrievalControls();
       break;
     case "session.error":
       ready = false;
@@ -557,6 +573,16 @@ resetButton.addEventListener("click", () => {
 replayButton.addEventListener("click", () => {
   if (hasAudio) audio.replay();
 });
+
+function syncRetrievalControls() {
+  const embedding = $("#retrievalBackend").value === "embedding";
+  $("#splitQuestionsInput").disabled = !embedding;
+  $("#lexicalRescueInput").disabled = !embedding;
+  if (!embedding) $("#splitQuestionsInput").checked = false;
+}
+
+$("#retrievalBackend").addEventListener("change", syncRetrievalControls);
+syncRetrievalControls();
 
 window.addEventListener("beforeunload", () => {
   abortCapture();

@@ -14,7 +14,18 @@ def test_console_page_has_required_regions():
     assert 'id="topKInput"' in html
     assert 'id="minScoreInput"' in html
     assert 'id="retrievalMode"' in html
+    assert 'id="retrievalBackend"' in html
+    assert 'id="splitQuestionsInput"' in html
+    assert 'id="lexicalRescueInput"' in html
     assert 'id="historyList"' in html
+
+
+def test_console_retrieval_options_include_vector_and_split_controls():
+    source = (STATIC / "console.js").read_text(encoding="utf-8")
+    assert 'backend,' in source
+    assert 'split_subquestions:' in source
+    assert 'per_subquery_k:' in source
+    assert 'embedding_lexical_rescue:' in source
 
 
 def test_capture_worklet_defaults_to_one_second():

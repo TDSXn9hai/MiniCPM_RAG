@@ -236,7 +236,13 @@ class ASRRetrievalWorker:
         self._closed = False
 
     def prepare(self):
-        return self._executor.submit(self.asr.prepare)
+        return self._executor.submit(self._prepare)
+
+    def _prepare(self):
+        self.asr.prepare()
+        prepare_retriever = getattr(self.retriever, "prepare", None)
+        if prepare_retriever is not None:
+            prepare_retriever()
 
     def submit(self, audio, source=None):
         if self._closed:

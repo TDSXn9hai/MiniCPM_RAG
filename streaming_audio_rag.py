@@ -375,6 +375,12 @@ class StreamingAudioRAGPipeline:
             probe_close = getattr(probe, "close", None)
             if probe_close is not None:
                 probe_close()
+        probe_retriever = self.retriever_factory(
+            self.knowledge_path, self.retrieval_config
+        )
+        prepare_retriever = getattr(probe_retriever, "prepare", None)
+        if prepare_retriever is not None:
+            prepare_retriever()
         self.runtime.warmup()
         self._warmed = True
 
