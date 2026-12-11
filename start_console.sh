@@ -9,14 +9,24 @@ ASR_HOST="${ASR_HOST:-127.0.0.1}"
 ASR_PORT="${ASR_PORT:-18180}"
 CONSOLE_HOST="${CONSOLE_HOST:-0.0.0.0}"
 CONSOLE_PORT="${CONSOLE_PORT:-8005}"
-SSL_CERTFILE="${SSL_CERTFILE:-/root/paddlejob/workspace/env_run/avatar_full/audio_dual_avatar/minicpm_demo/certs/cert.pem}"
-SSL_KEYFILE="${SSL_KEYFILE:-/root/paddlejob/workspace/env_run/avatar_full/audio_dual_avatar/minicpm_demo/certs/key.pem}"
+SSL_DIR="${SSL_DIR:-${ROOT_DIR}/outputs/console_certs}"
+SSL_CERTFILE_EXPLICIT="${SSL_CERTFILE:+1}"
+SSL_KEYFILE_EXPLICIT="${SSL_KEYFILE:+1}"
+SSL_CERTFILE="${SSL_CERTFILE:-${SSL_DIR}/cert.pem}"
+SSL_KEYFILE="${SSL_KEYFILE:-${SSL_DIR}/key.pem}"
+SSL_DAYS="${SSL_DAYS:-30}"
 ASR_MODEL_PATH="${ASR_MODEL_PATH:-${ROOT_DIR}/models/Qwen3-ASR-1.7B}"
 MINICPM_MODEL_PATH="${MINICPM_MODEL_PATH:-${ROOT_DIR}/model}"
-KNOWLEDGE_PATH="${KNOWLEDGE_PATH:-${ROOT_DIR}/knowledge/squad_zh_25.json}"
+KNOWLEDGE_PATH="${KNOWLEDGE_PATH:-${ROOT_DIR}/knowledge/ecommerce_robot_vacuum_atomic.json}"
 REF_AUDIO_PATH="${REF_AUDIO_PATH:-${ROOT_DIR}/assets/ref_audio.wav}"
 QWEN_PYTHON="${QWEN_PYTHON:-${ROOT_DIR}/.venv-qwen/bin/python}"
 MINICPM_PYTHON="${MINICPM_PYTHON:-${ROOT_DIR}/.venv/bin/python}"
+VAD_START_RMS="${VAD_START_RMS:-0.03}"
+VAD_CONTINUE_RMS="${VAD_CONTINUE_RMS:-0.015}"
+VAD_NOISE_FLOOR="${VAD_NOISE_FLOOR:-0.02}"
+VAD_NOISE_MULTIPLIER="${VAD_NOISE_MULTIPLIER:-2.5}"
+VAD_SILENCE_SECONDS="${VAD_SILENCE_SECONDS:-2}"
+VAD_MAX_SPEECH_SECONDS="${VAD_MAX_SPEECH_SECONDS:-20}"
 
 asr_pid=""
 
@@ -38,14 +48,44 @@ require_file() {
     fi
 }
 
+ensure_tls_files() {
+    if [[ -n "${SSL_CERTFILE_EXPLICIT}" || -n "${SSL_KEYFILE_EXPLICIT}" ]]; then
+        require_file "${SSL_CERTFILE}"
+        require_file "${SSL_KEYFILE}"
+        return
+    fi
+
+    local renew=0
+    if [[ ! -e "${SSL_CERTFILE}" || ! -e "${SSL_KEYFILE}" ]]; then
+        renew=1
+    elif ! openssl x509 -checkend 86400 -noout -in "${SSL_CERTFILE}" >/dev/null 2>&1; then
+        renew=1
+    fi
+    if [[ "${renew}" -eq 0 ]]; then
+        return
+    fi
+    if ! command -v openssl >/dev/null 2>&1; then
+        echo "openssl is required to generate a local self-signed certificate" >&2
+        exit 1
+    fi
+    mkdir -p "$(dirname -- "${SSL_CERTFILE}")"
+    echo "generating local self-signed certificate: ${SSL_CERTFILE}"
+    openssl req -x509 -newkey rsa:2048 -nodes \
+        -keyout "${SSL_KEYFILE}" \
+        -out "${SSL_CERTFILE}" \
+        -days "${SSL_DAYS}" \
+        -subj "/CN=localhost" \
+        -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" >/dev/null 2>&1
+    chmod 600 "${SSL_KEYFILE}"
+}
+
 require_file "${QWEN_PYTHON}"
 require_file "${MINICPM_PYTHON}"
 require_file "${ASR_MODEL_PATH}"
 require_file "${MINICPM_MODEL_PATH}"
 require_file "${KNOWLEDGE_PATH}"
 require_file "${REF_AUDIO_PATH}"
-require_file "${SSL_CERTFILE}"
-require_file "${SSL_KEYFILE}"
+ensure_tls_files
 
 if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
     cat <<USAGE
@@ -55,9 +95,18 @@ Environment overrides:
   ASR_GPU=2 MINICPM_GPU=0
   ASR_HOST=127.0.0.1 ASR_PORT=18180
   CONSOLE_HOST=0.0.0.0 CONSOLE_PORT=8005
-  SSL_CERTFILE=... SSL_KEYFILE=...
+  SSL_CERTFILE=... SSL_KEYFILE=... SSL_DAYS=30
   ASR_MODEL_PATH=... MINICPM_MODEL_PATH=...
   KNOWLEDGE_PATH=... REF_AUDIO_PATH=...
+  VAD_START_RMS=0.03 VAD_CONTINUE_RMS=0.015 VAD_NOISE_FLOOR=0.02
+  VAD_NOISE_MULTIPLIER=2.5 VAD_SILENCE_SECONDS=2
+  VAD_MAX_SPEECH_SECONDS=20
+
+Default knowledge:
+  ${ROOT_DIR}/knowledge/ecommerce_robot_vacuum_atomic.json
+
+Without explicit SSL_CERTFILE/SSL_KEYFILE, a local self-signed certificate is
+generated under outputs/console_certs/ when missing or within one day of expiry.
 
 Open https://${CONSOLE_HOST}:${CONSOLE_PORT}/console after startup.
 USAGE
@@ -107,5 +156,11 @@ HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
   --model-path "${MINICPM_MODEL_PATH}" \
   --ref-audio "${REF_AUDIO_PATH}" \
   --qwen-asr-url "http://${ASR_HOST}:${ASR_PORT}" \
+  --vad-start-rms "${VAD_START_RMS}" \
+  --vad-continue-rms "${VAD_CONTINUE_RMS}" \
+  --vad-noise-floor "${VAD_NOISE_FLOOR}" \
+  --vad-noise-multiplier "${VAD_NOISE_MULTIPLIER}" \
+  --vad-silence-seconds "${VAD_SILENCE_SECONDS}" \
+  --vad-max-speech-seconds "${VAD_MAX_SPEECH_SECONDS}" \
   --host "${CONSOLE_HOST}" --port "${CONSOLE_PORT}" \
   --ssl-certfile "${SSL_CERTFILE}" --ssl-keyfile "${SSL_KEYFILE}"

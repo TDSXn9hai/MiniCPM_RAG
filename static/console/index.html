@@ -45,7 +45,9 @@
     </div>
     <div class="top-actions">
       <span id="connectionState" class="status-pill waiting">正在连接</span>
-      <button id="resetButton" class="quiet-button" type="button">重置会话</button>
+      <span id="sessionState" class="status-pill waiting">会话未开始</span>
+      <button id="sessionButton" class="quiet-button" type="button" disabled>开始会话</button>
+      <button id="resetButton" class="quiet-button" type="button" disabled>重置会话</button>
     </div>
   </header>
 
@@ -91,8 +93,8 @@
       <button id="micButton" class="mic-button" type="button" disabled>
         <span class="mic-dot"></span>
         <span class="mic-copy">
-          <strong>按住说话</strong>
-          <small>松开后完成检索与回答</small>
+          <strong>等待开始会话</strong>
+          <small>点击右上角开始会话</small>
         </span>
       </button>
     </aside>

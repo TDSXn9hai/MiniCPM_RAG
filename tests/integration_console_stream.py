@@ -22,6 +22,7 @@ def parse_args():
     parser.add_argument("--audio", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--timeout", type=float, default=120.0)
+    parser.add_argument("--chunk-interval", type=float, default=1.0)
     parser.add_argument("--expected-document", default="")
     return parser.parse_args()
 
@@ -47,6 +48,12 @@ def main():
     if audio.size > 30 * 16000:
         raise SystemExit("fixture exceeds the console 30-second limit")
     audio = np.asarray(audio, np.float32)
+    # Real microphone capture continues through silence. Keep the synthetic
+    # stream alive long enough for VAD finalization and real-audio injection.
+    streamed_audio = np.concatenate([
+        audio,
+        np.zeros(6 * 16000, np.float32),
+    ])
 
     events = []
     started = time.perf_counter()
@@ -54,12 +61,18 @@ def main():
         ready = json.loads(ws.recv(timeout=180))
         if ready.get("type") != "session.ready":
             raise RuntimeError(f"unexpected session event: {ready}")
+        ws.send(json.dumps({"type": "session.start"}))
+        started_event = json.loads(ws.recv(timeout=180))
+        if started_event.get("type") != "session.started":
+            raise RuntimeError(
+                f"unexpected session start event: {started_event}"
+            )
         ws.send(json.dumps({"type": "input.start", "sample_rate": 16000}))
 
         sequence = 0
-        for offset in range(0, audio.size, 16000):
-            chunk = audio[offset:offset + 16000]
-            final = offset + 16000 >= audio.size
+        for offset in range(0, streamed_audio.size, 16000):
+            chunk = streamed_audio[offset:offset + 16000]
+            final = offset + 16000 >= streamed_audio.size
             ws.send(json.dumps({
                 "type": "input.audio.append",
                 "sequence": sequence,
@@ -69,6 +82,8 @@ def main():
                 ).decode(),
             }))
             sequence += 1
+            if args.chunk_interval > 0:
+                time.sleep(args.chunk_interval)
         ws.send(json.dumps({"type": "input.end", "sequence": sequence}))
 
         deadline = time.monotonic() + args.timeout
@@ -79,18 +94,31 @@ def main():
                 break
         else:
             raise TimeoutError("console turn did not finish before timeout")
+        ws.send(json.dumps({"type": "session.end"}))
+        end_deadline = time.monotonic() + 30
+        while time.monotonic() < end_deadline:
+            ended = json.loads(ws.recv(
+                timeout=max(0.1, end_deadline - time.monotonic())
+            ))
+            if ended.get("type") == "session.ended":
+                break
+            if ended.get("type") == "turn.error":
+                raise RuntimeError(f"unexpected session end error: {ended}")
+        else:
+            raise TimeoutError("session did not end before timeout")
 
     kinds = [event["type"] for event in events]
-    for required in ("turn.started", "asr.partial", "retrieval.partial", "retrieval.final",
-                     "rag.injected", "answer.text.delta", "answer.audio.delta", "answer.done"):
+    for required in ("input.started", "vad.speech.start", "vad.speech.end",
+                     "turn.started", "asr.final", "retrieval.final",
+                     "rag.injected", "model.control", "answer.text.delta",
+                     "answer.audio.delta", "answer.done"):
         if required not in kinds:
             raise AssertionError(f"missing event: {required}; got {kinds}")
 
     first_positions = {kind: kinds.index(kind) for kind in kinds}
     for earlier, later in (
-        ("turn.started", "asr.partial"),
-        ("asr.partial", "asr.final"),
-        ("retrieval.partial", "retrieval.final"),
+        ("vad.speech.start", "asr.final"),
+        ("vad.speech.end", "retrieval.final"),
         ("retrieval.final", "rag.injected"),
         ("rag.injected", "answer.text.delta"),
     ):
@@ -106,10 +134,10 @@ def main():
         if event.get("type", "").startswith(("asr.", "retrieval.", "audio.listen"))
         and event.get("thread_id") is not None
     }
-    assert len(worker_threads) >= 3, worker_threads
+    assert len(worker_threads) >= 2, worker_threads
 
     retrieval_events = [
-        event for event in events if event.get("type") == "retrieval.partial"
+        event for event in events if event.get("type") == "retrieval.final"
     ]
     rag_overlap = sum(
         max(0.0, min(asr_end, float(event["finished_s"]))

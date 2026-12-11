@@ -23,24 +23,25 @@
 
 ## 目标
 
-- 按住按钮从麦克风连续发送 PCM，松开按钮结束一个问题。
-- MiniCPM 在用户说话期间持续接收 AUDIO unit，而不是等整段录音结束后才开始。
-- Qwen3-ASR 随每 1 秒 PCM 块产生 partial，并在结束后返回 final transcript。
+- 点击开始会话后，麦克风持续发送 PCM，不要求按住或手动结束每个问题。
+- 所有 1 秒 AUDIO unit 持续进入 MiniCPM，包括静音和助手发言期间的环境音频。
+- Qwen3-ASR 只消费 VAD 判定为讲话段的 PCM，并在 VAD 讲话转静音后返回 final transcript。
 - MiniCPM AUDIO 监听、ASR worker 和 RAG worker 使用独立执行通道异步运行。
-- partial transcript 异步触发预检索；final transcript 触发权威检索并用于证据注入。
+- VAD 讲话结束后的 final transcript 触发 RAG，检索结果在下一真实 AUDIO unit 注入。
 - 按事件增量显示 ASR partial、final、检索命中、证据、AUDIO 注入和回答。
 - 展示 MiniCPM 返回的 24 kHz PCM 增量，并在浏览器内存中连续播放。
 - 展示每条命中的文档 ID、标题、来源、分数和证据正文。
 - 以统一时间线展示本轮阶段时延，并保留最近若干轮用于人工比较。
 - 默认使用 `knowledge/squad_zh_25.json` 和全文检索。
-- 默认把每一轮视为独立 benchmark 问题，开始新一轮时重置 MiniCPM 会话。
+- 点击“开始会话”后保持同一 MiniCPM 连续会话，仅开始、重置或结束会话时清空 KV。
+- 默认 VAD 基础开始 RMS 为 0.03、持续讲话 RMS 为 0.015、50 ms 帧、150 ms 触发讲话；
+  有效阈值随背景噪声底自适应抬高，连续 2 秒静音结束，单段最长 20 秒。
 - 第一版控制台只接入 Qwen3-ASR HTTP 流式后端；Whisper 继续由现有 CLI 和测试使用。
 - 无证据、超时、ASR 错误和服务不可用时给出明确状态。
 - 保持现有的单 owner、串行会话和 AUDIO 注入约束。
 
 ## 非目标
 
-- 不实现 VAD 自动断句；第一版由“按住说话、松开结束”显式确定 turn 边界。
 - 不实现用户打断模型回答。后续可参考 avatar 的 `input.interrupt` 增加。
 - 不把麦克风 PCM 保存为任何媒体文件。
 - 不提供回答历史音频文件下载；页面刷新后上一轮音频不可恢复。
@@ -375,10 +376,13 @@ executor 中，不能用于控制台；控制台需要拆成独立 ASR worker �
 
 - 模型启动后后台按顺序 warmup ASR 和 MiniCPM。
 - warmup 完成前 WebSocket 返回 `session.loading`，麦克风按钮禁用。
-- 默认每一个问题独立：`input.start` 前重置 MiniCPM session，避免 URObench 问题互相污染。
-- 第二个 active turn 被拒绝，并返回明确 `turn_busy`。
-- 前端在等待回答完成期间禁用麦克风按钮。
-- 模型生成期间禁用“重置会话”按钮；第一版不实现生成中途取消。
+- `session.start` 进入连续会话并重置一次；`input.start` 只启动持续采集。
+- 静音 unit 进入 MiniCPM 但不进入 ASR；VAD 讲话段进入流式 ASR。
+- ASR/检索等待和证据注入期间模型保持 `listen`；下一条真实音频 unit 才允许发言。
+- 模型发言或浏览器回答音频仍播放时，VAD/ASR 不启动新问题，但音频继续进入 MiniCPM。
+- 播放门控带有 watchdog；浏览器未发送 playback=false 时，按最近音频时长加 2 秒恢复 VAD。
+- 前端持续采集期间麦克风按钮为状态展示，结束和重置按钮在回答完成后开放。
+- 结束和重置会话按钮始终可用，用于异常卡住时强制恢复；不实现生成中途取消。
 - 服务端关闭时先停止 ASR worker，再关闭 MiniCPM。
 - 客户端断开 WebSocket 时，释放当前 PCM 队列和 ASR session；不能留下后台 turn。
 
@@ -435,9 +439,11 @@ executor 中，不能用于控制台；控制台需要拆成独立 ASR worker �
 - 同一 1 秒 PCM unit 被 MiniCPM 和 ASR 两个队列同时消费。
 - partial 预检索 latest-wins，旧 revision 结果不覆盖新 revision。
 - final retrieval 优先于尚未开始的 partial retrieval。
-- 最后不足 1 秒的输入块零填充后送入 MiniCPM。
+- 最后不足 1 秒的输入块零填充到 VAD/AUDIO unit 边界后送入 MiniCPM。
 - 事件时延归一化，说话时长与服务端处理时长分离。
-- 默认逐题 session reset、busy 拒绝和断开清理。
+- 显式 session start/end/reset、连续轮次保留 KV、VAD ASR 门控和断开清理。
+- ASR 等待、检索等待和证据注入阶段的控制状态必须为 `listen`。
+- 证据注入必须使用检索完成后的真实音频 unit，不使用合成静音补齐。
 - 无证据状态不映射成 `turn.error`。
 - 空 transcript 返回 `no_speech` 且不调用 MiniCPM。
 
@@ -445,24 +451,25 @@ executor 中，不能用于控制台；控制台需要拆成独立 ASR worker �
 
 - 用测试客户端通过 WebSocket 发送合成 PCM，验证事件顺序。
 - 用现有植物大战僵尸 WAV 在测试进程内读成 PCM、再按块发送；测试文件不进入 console 存储。
-- Qwen HTTP 可用时验证 partial → final → retrieval → injection → text/audio delta。
+- Qwen HTTP 可用时验证 vad start → partial → vad end → final → retrieval →
+  real-audio injection → text/audio delta。
 - 用阻塞 fake ASR 验证 MiniCPM AUDIO unit 仍能继续消费；用慢 RAG 验证 ASR partial
   仍能继续到达。
-- 用受控延迟 fake retrieval 验证 partial 检索和 final 检索异步、final 结果权威。
+- 用受控 fake retrieval 验证 final 检索完成后消费下一条真实音频 unit。
 - 用 `squad_zh_25.json` 验证全文检索命中对应上下文。
-- 真实 GPU 验证模型只加载一次、连续两轮自动 reset 但不重复加载。
+- 真实 GPU 验证模型只加载一次、连续两轮不 reset 且不重复加载。
 - 断言 console 运行结束后没有新增输入/输出音频文件。
 
 ### 人工验收
 
 1. 启动 Qwen ASR 服务和 console。
 2. 浏览器允许麦克风。
-3. 按住按钮说出一个 `squad_zh_25.json` 相关问题，观察实时电平和 partial。
-4. 松开按钮后看到 final transcript、命中证据和分数。
+3. 点击开始会话并说出一个 `squad_zh_25.json` 相关问题，观察 VAD 和 partial。
+4. 停止说话约 2 秒后看到 final transcript、命中证据和分数。
 5. 看到 AUDIO 注入状态，然后文本和音频增量开始出现。
 6. 回答音频连续播放，时间线显示各阶段真实时延。
 7. 确认浏览器下载区、服务端输出目录和工作区均没有新增麦克风音频文件。
-8. 连续提两轮，确认逐题会话隔离且模型没有重复加载。
+8. 保持会话不中断连续提两轮，确认静音持续进入 MiniCPM、VAD 自动切分问题。
 
 ## 实施顺序
 

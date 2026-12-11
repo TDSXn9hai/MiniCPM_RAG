@@ -16,11 +16,9 @@ from fastapi.staticfiles import StaticFiles
 import numpy as np
 
 from rag_pipeline import RetrievalConfig
-from streaming_audio_rag import StreamingAudioRAGPipeline
+from streaming_audio_rag import StreamingAudioRAGPipeline, VADConfig
 
 
-MAX_SAMPLES = 30 * 16000
-TERMINAL_EVENTS = {"answer.done", "turn.error", "no_speech", "turn.cancelled"}
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 
@@ -46,6 +44,7 @@ def create_app(
     retrieval_config_factory: Callable[[], RetrievalConfig] | None = None,
     pipeline_factory: Callable[[], StreamingAudioRAGPipeline] | None = None,
     qwen_asr_url: str = "http://127.0.0.1:18180",
+    vad_config: VADConfig | None = None,
 ) -> FastAPI:
     app = FastAPI(title="MiniCPM Streaming RAG Console")
     knowledge_path = Path(knowledge_path).expanduser().resolve()
@@ -71,6 +70,7 @@ def create_app(
     app.state.warmup_lock = threading.Lock()
     app.state.qwen_asr_url = qwen_asr_url
     default_retrieval = retrieval_config_factory()
+    vad_config = vad_config or VADConfig()
 
     def get_pipeline():
         if app.state.pipeline is None:
@@ -134,6 +134,7 @@ def create_app(
                     "embedding_lexical_rescue": (
                         default_retrieval.embedding_lexical_rescue
                     ),
+                    "continuous_session": True,
                 }
             )
         except WebSocketDisconnect:
@@ -141,7 +142,14 @@ def create_app(
 
         loop = asyncio.get_running_loop()
         event_queue: asyncio.Queue = asyncio.Queue()
-        holder = {"turn": None, "samples": 0, "last_sequence": -1}
+        holder = {
+            "continuous": None,
+            "samples": 0,
+            "last_sequence": -1,
+            "session_active": False,
+            "capture_active": False,
+            "retrieval_config": None,
+        }
 
         def emit(event: dict):
             loop.call_soon_threadsafe(event_queue.put_nowait, event)
@@ -150,14 +158,6 @@ def create_app(
             while True:
                 event = await event_queue.get()
                 await websocket.send_json(_jsonable(event))
-                if (
-                    event.get("type") in TERMINAL_EVENTS
-                    and holder["turn"] is not None
-                    and event.get("turn_id") is not None
-                    and event.get("turn_id")
-                    == getattr(holder["turn"], "turn_id", None)
-                ):
-                    holder["turn"] = None
 
         sender_task = asyncio.create_task(sender())
 
@@ -171,91 +171,169 @@ def create_app(
                 }
             )
 
+        def parse_retrieval_config(message):
+            retrieval = message.get("retrieval") or {}
+            if not retrieval:
+                return None, None
+            try:
+                min_score = retrieval.get("min_score")
+                return RetrievalConfig(
+                    top_k=int(retrieval.get("top_k", 3)),
+                    min_score=(
+                        float(min_score) if min_score is not None else None
+                    ),
+                    max_evidence_chars=int(
+                        retrieval.get("max_evidence_chars", 900)
+                    ),
+                    min_shared_bigrams=int(
+                        retrieval.get("min_shared_bigrams", 2)
+                    ),
+                    title_only=bool(retrieval.get("title_only", False)),
+                    backend=str(
+                        retrieval.get("backend", default_retrieval.backend)
+                    ),
+                    embedding_model_path=str(retrieval.get(
+                        "embedding_model_path",
+                        default_retrieval.embedding_model_path,
+                    )),
+                    embedding_device=str(retrieval.get(
+                        "embedding_device",
+                        default_retrieval.embedding_device,
+                    )),
+                    embedding_batch_size=int(retrieval.get(
+                        "embedding_batch_size",
+                        default_retrieval.embedding_batch_size,
+                    )),
+                    embedding_query_prefix=str(retrieval.get(
+                        "embedding_query_prefix",
+                        default_retrieval.embedding_query_prefix,
+                    )),
+                    embedding_cache_dir=str(retrieval.get(
+                        "embedding_cache_dir",
+                        default_retrieval.embedding_cache_dir,
+                    )),
+                    split_subquestions=bool(retrieval.get(
+                        "split_subquestions",
+                        default_retrieval.split_subquestions,
+                    )),
+                    per_subquery_k=int(retrieval.get(
+                        "per_subquery_k",
+                        default_retrieval.per_subquery_k,
+                    )),
+                    embedding_lexical_rescue=bool(retrieval.get(
+                        "embedding_lexical_rescue",
+                        default_retrieval.embedding_lexical_rescue,
+                    )),
+                ), None
+            except (TypeError, ValueError) as exc:
+                return None, str(exc)
+
+        async def stop_continuous_session():
+            session = holder["continuous"]
+            was_active = holder["session_active"] or session is not None
+            holder["continuous"] = None
+            holder["session_active"] = False
+            holder["capture_active"] = False
+            if session is not None:
+                session.cancel()
+                try:
+                    await asyncio.to_thread(session.wait, 5)
+                except BaseException:
+                    pass
+            if was_active:
+                try:
+                    await asyncio.to_thread(get_pipeline().end_session)
+                except BaseException:
+                    pass
+
         try:
             while True:
                 message: Any = await websocket.receive_json()
                 kind = message.get("type")
 
+                if kind == "session.start":
+                    if holder["session_active"]:
+                        emit({
+                            "type": "session.started",
+                            "active": True,
+                            "continuous": True,
+                            "reset_on_turn": False,
+                            "listen_while_asr": True,
+                            "vad_start_rms": vad_config.start_rms,
+                            "vad_continue_rms": vad_config.continue_rms,
+                        })
+                        continue
+                    retrieval_config, error = parse_retrieval_config(message)
+                    if error is not None:
+                        protocol_error("invalid_retrieval_config", error)
+                        continue
+                    try:
+                        session = await asyncio.to_thread(
+                            get_pipeline().start_continuous_session,
+                            emit,
+                            retrieval_config=retrieval_config,
+                            vad_config=vad_config,
+                        )
+                    except BaseException as exc:
+                        protocol_error("session_start_failed", str(exc))
+                        continue
+                    holder["continuous"] = session
+                    holder["session_active"] = True
+                    holder["capture_active"] = False
+                    holder["retrieval_config"] = retrieval_config
+                    holder["samples"] = 0
+                    holder["last_sequence"] = -1
+                    emit({
+                        "type": "session.started",
+                        "active": True,
+                        "continuous": True,
+                        "reset_on_turn": False,
+                        "listen_while_asr": True,
+                        "all_audio_to_model": True,
+                        "vad_gates_asr": True,
+                        "real_audio_injection": True,
+                        "vad_start_rms": vad_config.start_rms,
+                        "vad_continue_rms": vad_config.continue_rms,
+                        "vad_noise_floor": vad_config.noise_floor_rms,
+                        "vad_noise_multiplier": vad_config.noise_multiplier,
+                    })
+                    continue
+
+                if kind == "session.end":
+                    await stop_continuous_session()
+                    emit({"type": "session.ended", "active": False})
+                    continue
+
                 if kind == "input.start":
-                    if holder["turn"] is not None:
-                        protocol_error("turn_busy", "a turn is already active")
+                    if not holder["session_active"]:
+                        protocol_error(
+                            "session_not_started",
+                            "send session.start before input.start",
+                        )
                         continue
                     if int(message.get("sample_rate", 16000)) != 16000:
                         protocol_error("invalid_sample_rate", "sample_rate must be 16000")
                         continue
-                    retrieval = message.get("retrieval") or {}
-                    retrieval_config = None
-                    if retrieval:
-                        try:
-                            min_score = retrieval.get("min_score")
-                            retrieval_config = RetrievalConfig(
-                                top_k=int(retrieval.get("top_k", 3)),
-                                min_score=(
-                                    float(min_score) if min_score is not None else None
-                                ),
-                                max_evidence_chars=int(
-                                    retrieval.get("max_evidence_chars", 900)
-                                ),
-                                min_shared_bigrams=int(
-                                    retrieval.get("min_shared_bigrams", 2)
-                                ),
-                                title_only=bool(retrieval.get("title_only", False)),
-                                backend=str(
-                                    retrieval.get("backend", default_retrieval.backend)
-                                ),
-                                embedding_model_path=str(retrieval.get(
-                                    "embedding_model_path",
-                                    default_retrieval.embedding_model_path,
-                                )),
-                                embedding_device=str(retrieval.get(
-                                    "embedding_device",
-                                    default_retrieval.embedding_device,
-                                )),
-                                embedding_batch_size=int(retrieval.get(
-                                    "embedding_batch_size",
-                                    default_retrieval.embedding_batch_size,
-                                )),
-                                embedding_query_prefix=str(retrieval.get(
-                                    "embedding_query_prefix",
-                                    default_retrieval.embedding_query_prefix,
-                                )),
-                                embedding_cache_dir=str(retrieval.get(
-                                    "embedding_cache_dir",
-                                    default_retrieval.embedding_cache_dir,
-                                )),
-                                split_subquestions=bool(retrieval.get(
-                                    "split_subquestions",
-                                    default_retrieval.split_subquestions,
-                                )),
-                                per_subquery_k=int(retrieval.get(
-                                    "per_subquery_k",
-                                    default_retrieval.per_subquery_k,
-                                )),
-                                embedding_lexical_rescue=bool(retrieval.get(
-                                    "embedding_lexical_rescue",
-                                    default_retrieval.embedding_lexical_rescue,
-                                )),
-                            )
-                        except (TypeError, ValueError) as exc:
-                            protocol_error("invalid_retrieval_config", str(exc))
-                            continue
-                    try:
-                        holder["turn"] = get_pipeline().start_turn(
-                            emit, retrieval_config=retrieval_config
-                        )
-                    except RuntimeError as exc:
+                    if holder["capture_active"]:
                         protocol_error(
-                            "turn_busy" if str(exc) == "turn_busy" else "turn_start_failed",
-                            str(exc),
+                            "input_already_started",
+                            "continuous capture is already active",
                         )
                         continue
+                    holder["capture_active"] = True
                     holder["samples"] = 0
                     holder["last_sequence"] = -1
+                    emit({
+                        "type": "input.started",
+                        "sample_rate": 16000,
+                        "continuous": True,
+                        "chunk_samples": 16000,
+                    })
                     continue
 
                 if kind == "input.audio.append":
-                    turn = holder["turn"]
-                    if turn is None:
+                    session = holder["continuous"]
+                    if session is None or not holder["capture_active"]:
                         protocol_error("input_not_started", "send input.start first")
                         continue
                     sequence = int(message.get("sequence", -1))
@@ -273,22 +351,19 @@ def create_app(
                         protocol_error("invalid_audio", "PCM byte length must be multiple of 4")
                         continue
                     samples = np.frombuffer(raw, "<f4").astype(np.float32, copy=True)
-                    final = bool(message.get("final", False))
-                    if len(samples) > 16000 or (not final and len(samples) != 16000):
+                    if len(samples) > 16000:
                         protocol_error(
                             "invalid_pcm_length",
-                            "intermediate chunks require 16000 samples",
+                            "PCM chunks must contain at most 16000 samples",
                         )
                         continue
                     if not samples.size or not np.isfinite(samples).all():
                         protocol_error("invalid_audio", "PCM must be finite and nonempty")
                         continue
-                    if holder["samples"] + len(samples) > MAX_SAMPLES:
-                        protocol_error("audio_too_long", "audio exceeds 30 seconds")
-                        turn.cancel()
-                        continue
+                    if len(samples) < 16000:
+                        samples = np.pad(samples, (0, 16000 - len(samples)))
                     try:
-                        turn.append_audio(samples, final=final)
+                        await asyncio.to_thread(session.append_audio, samples)
                     except BaseException as exc:
                         protocol_error("audio_rejected", str(exc))
                         continue
@@ -297,44 +372,61 @@ def create_app(
                     continue
 
                 if kind == "input.end":
-                    turn = holder["turn"]
-                    if turn is None:
+                    if not holder["capture_active"]:
                         protocol_error("input_not_started", "no active turn")
                         continue
-                    try:
-                        turn.end_input()
-                    except BaseException as exc:
-                        protocol_error("input_end_failed", str(exc))
+                    session = holder["continuous"]
+                    if session is not None:
+                        await asyncio.to_thread(session.end_capture)
+                    holder["capture_active"] = False
+                    emit({"type": "input.ended"})
                     continue
 
                 if kind == "input.cancel":
-                    turn = holder["turn"]
-                    if turn is None:
-                        protocol_error("input_not_started", "no active turn")
-                        continue
-                    turn.cancel()
-                    holder["turn"] = None
+                    protocol_error(
+                        "unsupported_message",
+                        "continuous sessions stop with session.end",
+                    )
                     continue
 
                 if kind == "session.reset":
-                    if holder["turn"] is not None:
-                        protocol_error("reset_busy", "cannot reset an active turn")
-                    else:
-                        emit({"type": "session.reset"})
+                    if not holder["session_active"]:
+                        protocol_error(
+                            "session_not_started",
+                            "send session.start before resetting",
+                        )
+                        continue
+                    retrieval_config = holder["retrieval_config"]
+                    capture_active = holder["capture_active"]
+                    await stop_continuous_session()
+                    try:
+                        session = await asyncio.to_thread(
+                            get_pipeline().start_continuous_session,
+                            emit,
+                            retrieval_config=retrieval_config,
+                            vad_config=vad_config,
+                        )
+                    except BaseException as exc:
+                        protocol_error("session_reset_failed", str(exc))
+                        continue
+                    holder["continuous"] = session
+                    holder["session_active"] = True
+                    holder["capture_active"] = capture_active
+                    holder["retrieval_config"] = retrieval_config
+                    emit({"type": "session.reset", "active": True})
+                    continue
+
+                if kind == "playback.state":
+                    session = holder["continuous"]
+                    if session is not None:
+                        session.set_playback_active(bool(message.get("active")))
                     continue
 
                 protocol_error("unsupported_message", f"unsupported type: {kind}")
         except (WebSocketDisconnect, RuntimeError, asyncio.CancelledError):
             pass
         finally:
-            turn = holder["turn"]
-            holder["turn"] = None
-            if turn is not None:
-                turn.cancel()
-                try:
-                    await asyncio.to_thread(turn.wait, 5)
-                except BaseException:
-                    pass
+            await stop_continuous_session()
             sender_task.cancel()
             try:
                 await sender_task
@@ -393,6 +485,12 @@ def _build_parser():
     parser.add_argument("--model-path", type=Path, default=root / "model")
     parser.add_argument("--ref-audio", type=Path, default=root / "assets/ref_audio.wav")
     parser.add_argument("--qwen-asr-url", default="http://127.0.0.1:18180")
+    parser.add_argument("--vad-start-rms", type=float, default=0.03)
+    parser.add_argument("--vad-continue-rms", type=float, default=0.015)
+    parser.add_argument("--vad-noise-floor", type=float, default=0.02)
+    parser.add_argument("--vad-noise-multiplier", type=float, default=2.5)
+    parser.add_argument("--vad-silence-seconds", type=float, default=2.0)
+    parser.add_argument("--vad-max-speech-seconds", type=float, default=20.0)
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--host", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=8005)
@@ -408,6 +506,16 @@ def main() -> int:
     from official_runtime import OfficialDuplexRuntime
 
     args = _build_parser().parse_args()
+    if args.vad_silence_seconds <= 0 or args.vad_max_speech_seconds <= 0:
+        raise SystemExit("VAD duration arguments must be positive")
+    vad_config = VADConfig(
+        start_rms=args.vad_start_rms,
+        continue_rms=args.vad_continue_rms,
+        noise_floor_rms=args.vad_noise_floor,
+        noise_multiplier=args.vad_noise_multiplier,
+        silence_units=max(1, int(round(args.vad_silence_seconds))),
+        max_speech_units=max(1, int(round(args.vad_max_speech_seconds))),
+    )
     app = create_app(
         knowledge_path=args.knowledge,
         backend_factory=lambda: Qwen3ASRHTTPBackend(args.qwen_asr_url),
@@ -432,6 +540,7 @@ def main() -> int:
             embedding_lexical_rescue=args.embedding_lexical_rescue,
         ),
         qwen_asr_url=args.qwen_asr_url,
+        vad_config=vad_config,
     )
     if bool(args.ssl_certfile) != bool(args.ssl_keyfile):
         raise SystemExit("--ssl-certfile and --ssl-keyfile must be provided together")

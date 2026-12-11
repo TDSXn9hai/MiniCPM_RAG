@@ -279,6 +279,7 @@ button { font: inherit; }
 }
 
 .mic-button:disabled { opacity: 0.45; cursor: not-allowed; }
+.mic-button.live:disabled { opacity: 1; cursor: default; }
 .mic-button.recording { background: var(--orange); }
 
 .mic-dot {

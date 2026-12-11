@@ -114,7 +114,7 @@ MiniCPM owner：音频 AUDIO + force_listen → 等待时静音 AUDIO + force_li
 随后推理并行。该回归已加入测试。历史独立 TEXT 和音频空回答结果保留在旧报告中。
 
 **模型使用证据的质量仍有格式/时序敏感性**。当前是完整音频文件后台 ASR 与 MiniCPM
-音频分块处理重叠，不是麦克风增量转写服务；尚未实现 VAD、WebSocket、用户打断或严格实时帧调度。
+CLI 文件音频路径不是麦克风增量转写服务；Web 控制台另行实现了 VAD 和 WebSocket。
 独立 CUDA stream 允许同卡调度，不保证 kernel 必然同时运行。词面检索分数不是可信概率，
 引用标识送入的证据，不表示已验证每句回答。
 
@@ -129,6 +129,9 @@ MiniCPM owner：音频 AUDIO + force_listen → 等待时静音 AUDIO + force_li
 - [AUDIO 门控与换行对照](report/1116-AUDIO_GATE_NEWLINE_REPORT.md)、[末段混合输入对照](report/1116-AUDIO_TAIL_RAG_REPORT.md)。
 - [旧版 RAG 验证记录](report/1116-RAG_REPORT.md)：串行/独立 TEXT 入口的历史结果。
 - [原官方入口实验说明](PROBE_README.md)及[详细报告](report/1116-REPORT.md)：包含混合输入问题的对照。
+- [多轮连续会话 RAG 验证](report/1210-MULTITURN_RAG_REPORT.md)：KV 复用、知识热更新和历史事实泄漏检查。
+- [真实语音 RAG 矩阵汇报](report/1203-REAL_VOICE_RAG_MATRIX_REPORT.pptx)：矩阵实验汇报材料。
+- PPT 汇报材料由 `generate_voice_rag_ppt.py` 生成，额外依赖见 `requirements-reporting.txt`。
 - `outputs/` 下的路径是历史运行记录位置，原始输出不随仓库上传。
 
 本仓库是从 avatar_full/minicpm_official_rag_test 整理的独立版本。
@@ -244,8 +247,32 @@ CUDA_VISIBLE_DEVICES=0 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
 ```
 
 打开 `https://127.0.0.1:8005/console`。证书是自签名证书，首次访问需要在
-浏览器中确认继续。麦克风需要 localhost 或 HTTPS。默认每个问题独立，开始新一轮时会重置
-MiniCPM session，但不会重新加载模型。
+浏览器中确认继续。麦克风需要 localhost 或 HTTPS。
+
+点击“开始会话”后，麦克风持续采集，音频按 1 秒 unit 不间断送入 MiniCPM，包括静音和
+助手发言期间的环境音频。只有开始会话和手动重置时清空 MiniCPM session，后续轮次复用
+同一 LLM/音频 KV，不会重新加载模型。
+
+旁路 ASR 由服务端 VAD 控制。默认基础开始阈值为 RMS `0.03`，持续讲话阈值为 RMS `0.015`，
+并按背景噪声底自适应抬高：有效开始阈值为
+`max(0.03, noise_floor * 2.5)`，有效持续阈值为
+`max(0.015, noise_floor * 1.5)`。按 50 ms 帧计算，至少 150 ms 达到开始阈值才进入讲话态；
+连续 2 秒低于持续阈值判定讲话结束，单段最长 20 秒。静音 unit 只进入 MiniCPM，不送入
+ASR。VAD 讲话结束后 final transcript 触发 RAG；
+检索完成后的下一条真实音频 unit 与证据一起注入，不再用静音 unit 填充。注入 unit 保持
+`listen`，再下一条真实音频 unit 才允许发言。
+
+如果 VAD 已收到讲话 PCM 但 ASR final 为空，服务端会用本轮全部讲话 unit 自动重试一次；
+ASR finish 超过 12 秒仍无 final 时返回 `asr_timeout`。事件中包含 `asr_input_units`，
+用于区分“没有送入音频”和“音频已送入但转写为空”。ASR final 后不再同步 join ASR worker，
+避免 worker 清理阻塞检索。
+
+助手发言期间 VAD/ASR 不启动新的问题，避免旁人说话或环境音频打断回答，但所有音频仍持续
+进入 MiniCPM。如果浏览器漏发 `playback.state=false`，服务端会根据最近回答音频时长加
+2 秒自动释放播放门控，并返回 `playback.guard_expired`。被门控期间会输出限频的
+`vad.blocked` 事件，便于确认第二问未触发的原因。结束会话和重置按钮始终可用，可在异常
+卡住时强制恢复。点击“结束会话”或断开页面时清理当前会话；“重置会话”清空 KV 后重新
+进入持续监听。
 
 也可以用仓库根目录的一键入口同时启动 Qwen3-ASR 和控制台：
 
@@ -254,8 +281,13 @@ MiniCPM session，但不会重新加载模型。
 ```
 
 脚本默认使用 ASR GPU `2`、MiniCPM GPU `0`、控制台端口 `8005`，并通过
-avatar 的证书启用 HTTPS。可通过 `ASR_GPU`、`MINICPM_GPU`、`ASR_PORT`、
-`CONSOLE_PORT`、`SSL_CERTFILE`、`SSL_KEYFILE` 和模型路径等环境变量覆盖。
+HTTPS 启用麦克风。默认知识库为
+`knowledge/ecommerce_robot_vacuum_atomic.json`；默认在 `outputs/console_certs/`
+生成或续期本地自签名证书，不再依赖 avatar 工作区证书。可通过 `ASR_GPU`、
+`MINICPM_GPU`、`ASR_PORT`、`CONSOLE_PORT`、`SSL_CERTFILE`、`SSL_KEYFILE`、
+`SSL_DAYS`、`KNOWLEDGE_PATH`、`VAD_START_RMS`、`VAD_CONTINUE_RMS`、
+`VAD_NOISE_FLOOR`、`VAD_NOISE_MULTIPLIER`、`VAD_SILENCE_SECONDS`、
+`VAD_MAX_SPEECH_SECONDS` 和模型路径等环境变量覆盖。
 脚本退出时会自动回收它启动的 ASR 子进程。
 
 真实 WebSocket 集成入口：
@@ -271,4 +303,4 @@ avatar 的证书启用 HTTPS。可通过 `ASR_GPU`、`MINICPM_GPU`、`ASR_PORT`�
 `squad_zh_25.json` 没有配套问题音频时，可先用
 `run_rag.py --retrieve-only --full-text` 验证检索；麦克风交互由页面完成。
 
-当前控制台第一版不实现 VAD、自动断句、用户打断或生成中途取消。
+当前控制台已实现能量阈值 VAD 自动断句，不实现语义 VAD、用户主动插话或生成中途取消。

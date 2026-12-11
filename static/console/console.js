@@ -2,8 +2,10 @@ import { StreamingAudioIO } from "./audio-stream.js";
 
 const $ = (selector) => document.querySelector(selector);
 const micButton = $("#micButton");
+const sessionButton = $("#sessionButton");
 const resetButton = $("#resetButton");
 const connectionState = $("#connectionState");
+const sessionState = $("#sessionState");
 const transcriptText = $("#transcriptText");
 const partialTag = $("#partialTag");
 const answerText = $("#answerText");
@@ -18,10 +20,10 @@ let socket = null;
 let reconnectTimer = null;
 let ready = false;
 let busy = false;
+let sessionActive = false;
 let recording = false;
-let holding = false;
 let preparingCapture = false;
-let serverTurnStarted = false;
+let playbackActive = false;
 let sequence = 0;
 let currentTurn = null;
 let recordStarted = 0;
@@ -40,7 +42,7 @@ const history = [];
 
 const audio = new StreamingAudioIO({
   onChunk: (samples, final, encoded) => {
-    if (!socket || socket.readyState !== WebSocket.OPEN) return;
+    if (!recording || !socket || socket.readyState !== WebSocket.OPEN) return;
     socket.send(JSON.stringify({
       type: "input.audio.append",
       sequence: sequence++,
@@ -52,8 +54,27 @@ const audio = new StreamingAudioIO({
     $("#levelBar").style.width = `${Math.round(level * 100)}%`;
   },
   onPlayback: (playing) => {
+    const changed = playbackActive !== playing;
+    playbackActive = playing;
+    if (
+      changed
+      && sessionActive
+      && socket?.readyState === WebSocket.OPEN
+    ) {
+      socket.send(JSON.stringify({
+        type: "playback.state",
+        active: playing,
+      }));
+    }
     miniWave.classList.toggle("playing", playing);
     audioState.textContent = playing ? "正在播放" : (hasAudio ? "播放完成" : "等待回答");
+    if (sessionActive) {
+      setSessionState(
+        playing ? "助手发言中" : "会话等待输入",
+        playing ? "busy" : "ready",
+      );
+    }
+    syncControls();
   },
 });
 
@@ -94,6 +115,27 @@ function setConnection(label, mode) {
   connectionState.className = `status-pill ${mode}`;
 }
 
+function setSessionState(label, mode) {
+  sessionState.textContent = label;
+  sessionState.className = `status-pill ${mode}`;
+}
+
+function syncControls() {
+  micButton.disabled = true;
+  micButton.classList.toggle("live", recording);
+  sessionButton.disabled = !ready || preparingCapture;
+  resetButton.disabled = !ready || !sessionActive || preparingCapture;
+  sessionButton.textContent = sessionActive ? "结束会话" : "开始会话";
+  const primary = micButton.querySelector("strong");
+  const secondary = micButton.querySelector("small");
+  if (primary) primary.textContent = recording ? "持续监听中" : "等待开始会话";
+  if (secondary) {
+    secondary.textContent = recording
+      ? "音频持续送入 MiniCPM，VAD 自动判断提问"
+      : "点击右上角开始会话";
+  }
+}
+
 function showToast(message) {
   toast.textContent = message;
   toast.hidden = false;
@@ -117,7 +159,6 @@ function resetStages() {
 
 function resetTurn() {
   currentTurn = null;
-  sequence = 0;
   stageTimes = {};
   firstPartialAt = null;
   asrFinalAt = null;
@@ -128,7 +169,9 @@ function resetTurn() {
   hasAudio = false;
   lastRetrievalHits = [];
   lastInjectionWait = null;
-  transcriptText.textContent = "按住麦克风按钮开始提问";
+  transcriptText.textContent = sessionActive
+    ? "正在监听，检测到讲话后自动开始识别"
+    : "点击开始会话后持续监听";
   partialTag.hidden = true;
   answerText.textContent = "";
   evidenceList.innerHTML = `
@@ -151,6 +194,7 @@ function resetTurn() {
   audio.resetAnswer();
   replayButton.disabled = true;
   resetStages();
+  syncControls();
 }
 
 function addHistory(event) {
@@ -284,14 +328,20 @@ function renderEvidence(event) {
 }
 
 function handleEvent(event) {
-  if (event.turn_id && currentTurn && event.turn_id !== currentTurn) return;
+  if (
+    event.type !== "turn.started"
+    && event.turn_id
+    && currentTurn
+    && event.turn_id !== currentTurn
+  ) return;
   switch (event.type) {
     case "session.ready":
       ready = true;
       busy = false;
-      micButton.disabled = false;
-      resetButton.disabled = false;
+      sessionActive = false;
+      playbackActive = false;
       setConnection("链路在线", "ready");
+      setSessionState("会话未开始", "waiting");
       $("#knowledgeName").textContent = event.knowledge.split("/").pop();
       $("#retrievalBackend").value = event.retrieval_backend || "tfidf";
       $("#splitQuestionsInput").checked = Boolean(event.split_subquestions);
@@ -299,23 +349,66 @@ function handleEvent(event) {
         event.embedding_lexical_rescue !== false
       );
       syncRetrievalControls();
+      syncControls();
+      break;
+    case "session.started":
+      sessionActive = true;
+      busy = false;
+      preparingCapture = false;
+      sequence = 0;
+      history.length = 0;
+      resetTurn();
+      renderHistory();
+      setConnection("链路在线", "ready");
+      setSessionState("持续监听中", "ready");
+      logEvent(
+        event,
+        `session.started VAD start=${event.vad_start_rms ?? "?"} `
+          + `continue=${event.vad_continue_rms ?? "?"}`,
+      );
+      startContinuousCapture();
+      syncControls();
+      break;
+    case "session.ended":
+      sessionActive = false;
+      busy = false;
+      stopContinuousCapture();
+      resetTurn();
+      setConnection("链路在线", "ready");
+      setSessionState("会话已结束", "waiting");
+      syncControls();
       break;
     case "session.error":
       ready = false;
-      micButton.disabled = true;
+      sessionActive = false;
+      abortCapture();
+      syncControls();
       setConnection("服务错误", "error");
+      setSessionState("会话不可用", "error");
       showToast(event.message);
       break;
     case "session.reset":
+      sessionActive = true;
+      preparingCapture = false;
+      sequence = 0;
       resetTurn();
       setConnection("链路在线", "ready");
+      setSessionState("会话已重置", "ready");
+      startContinuousCapture();
+      syncControls();
+      break;
+    case "input.started":
+      setStage("mic", "active", "持续监听");
+      setSessionState("持续监听中", "ready");
+      logEvent(event, "input.started continuous PCM");
       break;
     case "turn.started":
       currentTurn = event.turn_id;
       busy = true;
       $("#turnId").textContent = event.turn_id;
       setConnection("处理中", "busy");
-      resetButton.disabled = true;
+      setSessionState("会话进行中", "busy");
+      syncControls();
       setStage("asr", "active", "开始");
       logEvent(event, "turn.started");
       break;
@@ -329,15 +422,42 @@ function handleEvent(event) {
       setStage("asr", "active", "partial");
       logEvent(event, `asr.partial ${event.text}`);
       break;
+    case "vad.speech.start":
+      setStage("mic", "active", "检测到讲话");
+      setSessionState("VAD 检测到讲话", "busy");
+      logEvent(event, `vad.start rms=${Number(event.rms).toFixed(4)}`);
+      break;
+    case "vad.speech.end":
+      setStage("mic", "active", "持续监听 / 转写");
+      setSessionState("旁路转写中", "busy");
+      logEvent(event, `vad.end silence=${event.silence_units}`);
+      break;
+    case "vad.speech.cancelled":
+      logEvent(event, "vad.cancelled assistant speaking", true);
+      break;
+    case "vad.blocked":
+      logEvent(event, `vad.blocked ${event.reason}`);
+      break;
+    case "playback.guard_expired":
+      logEvent(event, "playback.guard_expired VAD restored", true);
+      break;
     case "asr.final":
       asrFinalAt = event.t_ms;
       transcriptText.textContent = event.text || "未检测到语音";
       partialTag.hidden = true;
-      busy = event.text ? busy : false;
+      syncControls();
       $("#metricAsr").textContent = formatMs(event.t_ms);
       setStage("asr", "done", "final");
       updateTrace("asr", firstPartialAt || event.t_ms - (event.finished_s - event.started_s) * 1000, event.t_ms);
       logEvent(event, `asr.final ${event.text || "(empty)"}`);
+      break;
+    case "asr.retry":
+      setStage("asr", "active", "重试");
+      logEvent(
+        event,
+        `asr.retry units=${event.asr_input_units ?? 0}`,
+        true,
+      );
       break;
     case "retrieval.partial":
       setStage("retrieval", "active", "预检索");
@@ -357,13 +477,25 @@ function handleEvent(event) {
       if (event.phase === "waiting") {
         setStage("retrieval", "active", "等待 final");
       }
+      if (event.control_state === "listen") {
+        setStage("model", "active", "保持监听");
+      }
       break;
     case "rag.injected":
       lastInjectionWait = event.wait_to_inject_ms;
       setStage("injection", "done", formatMs(event.t_ms));
-      setStage("model", "active", "生成中");
+      setStage("model", "active", "证据已入缓存");
       updateTrace("injection", event.t_ms - (event.finished_s - event.started_s) * 1000, event.t_ms);
       logEvent(event, "rag.injected AUDIO / force_listen", true);
+      break;
+    case "model.control":
+      if (event.control_state === "speak") {
+        setStage("model", "active", "发言中");
+        setSessionState("助手发言中", "busy");
+      } else if (event.control_state === "listen") {
+        setStage("model", "active", "保持监听");
+      }
+      logEvent(event, `model.control ${event.control_state}`, true);
       break;
     case "answer.text.delta":
       if (!answerText.textContent) answerText.textContent = "";
@@ -390,39 +522,53 @@ function handleEvent(event) {
     case "answer.done":
       totalAt = event.t_ms;
       busy = false;
-      micButton.disabled = false;
-      resetButton.disabled = false;
       $("#metricTotal").textContent = formatMs(event.t_ms);
       setStage("model", "done", "完成");
       setConnection("链路在线", "ready");
+      setSessionState(
+        playbackActive ? "助手发言中" : "会话等待输入",
+        playbackActive ? "busy" : "ready",
+      );
       updateTrace("model", firstTextAt || event.t_ms, event.t_ms);
       if (firstAudioAt !== null) updateTrace("audio", firstAudioAt, event.t_ms);
       logEvent(event, "answer.done", true);
       addHistory(event);
+      syncControls();
       break;
     case "no_speech":
       busy = false;
-      micButton.disabled = false;
-      resetButton.disabled = false;
-      transcriptText.textContent = "未检测到语音，请重试";
+      transcriptText.textContent = (
+        `ASR未返回文本（输入 ${event.asr_input_units ?? 0} 个 unit`
+        + `${event.retry_attempted ? "，已自动重试" : ""}）`
+      );
       setConnection("链路在线", "ready");
-      showToast("未检测到语音，本轮未触发生成");
+      setSessionState("会话等待输入", "ready");
+      showToast("ASR 未返回文本，本轮未触发生成");
       logEvent(event, "no_speech", true);
+      syncControls();
       break;
     case "turn.error":
       busy = false;
-      micButton.disabled = false;
-      resetButton.disabled = false;
+      if (!sessionActive) preparingCapture = false;
       setConnection("本轮错误", "error");
+      setSessionState(
+        sessionActive ? "会话等待输入" : "会话未开始",
+        sessionActive ? "ready" : "waiting",
+      );
       setStage("model", "error", "错误");
       showToast(event.message || event.code || "处理失败");
       logEvent(event, `turn.error ${event.code || ""}`, true);
+      syncControls();
       break;
     case "turn.cancelled":
       busy = false;
-      micButton.disabled = false;
       setConnection("已取消", "waiting");
+      setSessionState(
+        sessionActive ? "会话等待输入" : "会话未开始",
+        sessionActive ? "ready" : "waiting",
+      );
       logEvent(event, "turn.cancelled", true);
+      syncControls();
       break;
     default:
       break;
@@ -432,7 +578,11 @@ function handleEvent(event) {
 function connect() {
   clearTimeout(reconnectTimer);
   setConnection("正在连接", "waiting");
-  micButton.disabled = true;
+  sessionActive = false;
+  playbackActive = false;
+  sessionButton.disabled = true;
+  resetButton.disabled = true;
+  syncControls();
   const protocol = location.protocol === "https:" ? "wss:" : "ws:";
   socket = new WebSocket(`${protocol}//${location.host}/ws/console`);
   socket.onopen = () => {
@@ -451,99 +601,75 @@ function connect() {
   socket.onclose = () => {
     ready = false;
     busy = false;
+    sessionActive = false;
+    playbackActive = false;
     abortCapture();
-    micButton.disabled = true;
-    resetButton.disabled = true;
+    syncControls();
     setConnection("连接断开", "error");
+    setSessionState("会话已断开", "error");
     reconnectTimer = setTimeout(connect, 1800);
   };
 }
 
-async function startQuestion() {
-  if (!ready || busy || recording || preparingCapture) return;
-  holding = true;
-  busy = true;
+async function startContinuousCapture() {
+  if (!sessionActive || recording || preparingCapture) return;
   preparingCapture = true;
-  serverTurnStarted = false;
-  sequence = 0;
-  resetTurn();
-  micButton.disabled = true;
   setStage("mic", "active", "准备麦克风");
+  syncControls();
   try {
     await audio.prepare();
-    preparingCapture = false;
-    if (!holding) {
+    if (!sessionActive || !socket || socket.readyState !== WebSocket.OPEN) {
       await audio.abort();
-      busy = false;
-      micButton.disabled = false;
-      setStage("mic", "", "待机");
+      preparingCapture = false;
+      syncControls();
       return;
     }
+    sequence = 0;
+    recording = true;
     socket.send(JSON.stringify({
       type: "input.start",
       sample_rate: 16000,
-      retrieval: retrievalOptions(),
     }));
-    serverTurnStarted = true;
     audio.startCapture();
-    recording = true;
-    setStage("mic", "active", "采集中");
-    micButton.classList.add("recording");
+    preparingCapture = false;
     recordStarted = performance.now();
+    clearInterval(recordTimer);
     recordTimer = setInterval(() => {
-      $("#recordTime").textContent = formatSeconds((performance.now() - recordStarted) / 1000);
-      $("#turnClock").textContent = formatSeconds((performance.now() - recordStarted) / 1000);
-      if (performance.now() - recordStarted >= 30000) {
-        holding = false;
-        stopQuestion();
-      }
+      const seconds = (performance.now() - recordStarted) / 1000;
+      $("#recordTime").textContent = formatSeconds(seconds);
+      $("#turnClock").textContent = formatSeconds(seconds);
     }, 80);
+    micButton.classList.add("recording");
+    setStage("mic", "active", "持续监听");
+    syncControls();
   } catch (error) {
     preparingCapture = false;
-    if (error?.name === "AbortError") {
-      busy = false;
-      micButton.disabled = false;
-      setStage("mic", "", "待机");
-      return;
-    }
-    if (serverTurnStarted && socket?.readyState === WebSocket.OPEN) {
-      socket.send(JSON.stringify({ type: "input.cancel", reason: "capture_failed" }));
-    }
-    await audio.abort();
     recording = false;
-    busy = false;
-    micButton.disabled = false;
-    micButton.classList.remove("recording");
     clearInterval(recordTimer);
+    micButton.classList.remove("recording");
+    await audio.abort();
+    if (sessionActive && socket?.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify({ type: "session.end" }));
+    }
     showToast(error.message);
     setStage("mic", "error", "失败");
     setConnection("麦克风错误", "error");
+    syncControls();
   }
 }
 
-async function stopQuestion() {
-  holding = false;
+async function stopContinuousCapture() {
   if (!recording) return;
   recording = false;
-  micButton.classList.remove("recording");
   clearInterval(recordTimer);
-  setStage("mic", "done", formatSeconds((performance.now() - recordStarted) / 1000));
-  try {
-    await audio.stop();
-    if (socket?.readyState === WebSocket.OPEN && serverTurnStarted) {
-      socket.send(JSON.stringify({ type: "input.end", sequence }));
-    }
-  } catch (error) {
-    await audio.abort();
-    if (socket?.readyState === WebSocket.OPEN && serverTurnStarted) {
-      socket.send(JSON.stringify({ type: "input.cancel", reason: "capture_stop_failed" }));
-    }
-    showToast(error.message);
-  }
+  recordTimer = null;
+  micButton.classList.remove("recording");
+  setStage("mic", "done", "已停止");
+  await audio.stop();
+  syncControls();
 }
 
 async function abortCapture() {
-  holding = false;
   recording = false;
   preparingCapture = false;
   clearInterval(recordTimer);
@@ -552,21 +678,44 @@ async function abortCapture() {
   await audio.abort();
 }
 
-micButton.addEventListener("pointerdown", (event) => {
-  event.preventDefault();
-  micButton.setPointerCapture?.(event.pointerId);
-  startQuestion();
+sessionButton.addEventListener("click", async () => {
+  if (
+    !ready
+    || preparingCapture
+    || !socket
+    || socket.readyState !== WebSocket.OPEN
+  ) return;
+  if (sessionActive) {
+    await stopContinuousCapture();
+    socket.send(JSON.stringify({ type: "session.end" }));
+    return;
+  }
+  preparingCapture = true;
+  syncControls();
+  try {
+    await audio.prepare();
+    socket.send(JSON.stringify({
+      type: "session.start",
+      retrieval: retrievalOptions(),
+    }));
+  } catch (error) {
+    preparingCapture = false;
+    await audio.abort();
+    showToast(error.message);
+    setStage("mic", "error", "失败");
+    setConnection("麦克风错误", "error");
+    syncControls();
+  }
 });
-micButton.addEventListener("pointerup", (event) => {
-  event.preventDefault();
-  stopQuestion();
-});
-micButton.addEventListener("pointercancel", stopQuestion);
-micButton.addEventListener("contextmenu", (event) => event.preventDefault());
 
-resetButton.addEventListener("click", () => {
-  if (busy || !socket || socket.readyState !== WebSocket.OPEN) return;
+resetButton.addEventListener("click", async () => {
+  if (
+    !sessionActive
+    || !socket
+    || socket.readyState !== WebSocket.OPEN
+  ) return;
   audio.resetAnswer();
+  await stopContinuousCapture();
   socket.send(JSON.stringify({ type: "session.reset" }));
 });
 

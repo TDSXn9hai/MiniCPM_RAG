@@ -136,6 +136,7 @@ class OfficialDuplexRuntime:
             if on_event:
                 on_event("rag.injected" if text is not None else "audio.listen",
                          phase=phase, mode="AUDIO", forced_listen=True,
+                         control_state="listen", model_speaking=False,
                          started_s=started, finished_s=time.perf_counter())
         finally:
             self._duplex.force_listen_count = previous
@@ -168,6 +169,16 @@ class OfficialDuplexRuntime:
         previous = self._duplex.force_listen_count
         try:
             self._duplex.force_listen_count = 0
+            if on_event:
+                on_event(
+                    "model.control",
+                    phase="generation",
+                    control_state="speak",
+                    forced_listen=False,
+                    model_speaking=True,
+                    started_s=start,
+                    finished_s=time.perf_counter(),
+                )
             for index in range(self.max_units):
                 unit_start = time.perf_counter()
                 self._prefill(audio_waveform=silence)
@@ -183,6 +194,8 @@ class OfficialDuplexRuntime:
                     "unit": index, "mode": "AUDIO", "text": result.get("text") or "",
                     "audio": wave if not is_listen else None,
                     "is_listen": is_listen, "end_of_turn": bool(result["end_of_turn"]),
+                    "control_state": "listen" if is_listen else "speak",
+                    "model_speaking": not is_listen,
                     "metrics": {
                         "generation_ms": (time.perf_counter() - unit_start) * 1000,
                         "elapsed_since_injection_ms": (time.perf_counter() - start) * 1000,
@@ -276,6 +289,140 @@ class OfficialDuplexRuntime:
             for chunk in self._stream_response(prompt, on_event=on_event):
                 complete[0] = chunk["end_of_turn"]
                 yield chunk
+
+    def stream_continuous_session(
+        self, *, audio_queue, injection_queue, hold_listen, model_speaking,
+        cancel_event,
+    ):
+        """Feed every live audio unit to MiniCPM and inject on real audio.
+
+        A retrieval result waits until the model is not speaking. The next real
+        audio unit carries both audio and evidence and remains listening; the
+        following real audio unit is allowed to speak.
+        """
+        if not hasattr(hold_listen, "is_set") or not hasattr(model_speaking, "set"):
+            raise ValueError("hold_listen and model_speaking must be Events")
+        with self._turn() as complete:
+            self._prepare()
+            active_turn_id = None
+            unit_index = 0
+            pending_injection = None
+            try:
+                while True:
+                    if cancel_event.is_set():
+                        raise CancelledError()
+                    try:
+                        audio = audio_queue.get(timeout=0.25)
+                    except Empty:
+                        continue
+                    if audio is None:
+                        complete[0] = True
+                        break
+                    received_s = time.perf_counter()
+                    if isinstance(audio, tuple) and len(audio) == 2:
+                        audio, received_s = audio
+                    audio = np.asarray(audio, np.float32).reshape(-1)
+                    if audio.size != 16000:
+                        raise ValueError(
+                            "continuous AUDIO units must contain 16000 samples"
+                        )
+                    if not np.isfinite(audio).all():
+                        raise ValueError(
+                            "continuous AUDIO units must contain finite samples"
+                        )
+
+                    speaking = model_speaking.is_set()
+                    injection = None
+                    if not speaking and pending_injection is None:
+                        try:
+                            pending_injection = injection_queue.get_nowait()
+                        except Empty:
+                            pending_injection = None
+                    if (
+                        pending_injection is not None
+                        and received_s >= pending_injection["retrieval_finished_s"]
+                    ):
+                        injection = pending_injection
+                        pending_injection = None
+
+                    force = injection is not None or (
+                        hold_listen.is_set() and not speaking
+                    )
+                    if injection is not None:
+                        hold_listen.clear()
+                        active_turn_id = injection["turn_id"]
+
+                    previous = self._duplex.force_listen_count
+                    started = time.perf_counter()
+                    try:
+                        self._duplex.force_listen_count = (
+                            1_000_000_000 if force else 0
+                        )
+                        kwargs = {"audio_waveform": audio}
+                        if injection is not None:
+                            kwargs["text_list"] = [injection["prompt"]]
+                        self._prefill(**kwargs)
+                        result = self._generate()
+                    finally:
+                        self._duplex.force_listen_count = previous
+
+                    is_listen = bool(result["is_listen"])
+                    end_of_turn = bool(result["end_of_turn"])
+                    if force and (not is_listen or result.get("text") or end_of_turn):
+                        raise RuntimeError(
+                            "forced-listen continuous unit unexpectedly generated"
+                        )
+
+                    wave = result.get("audio_waveform")
+                    if wave is not None and hasattr(wave, "detach"):
+                        wave = wave.detach().float().cpu().numpy()
+                    wave = (
+                        np.asarray(wave, np.float32).reshape(-1)
+                        if wave is not None else None
+                    )
+                    if wave is not None and not np.isfinite(wave).all():
+                        raise RuntimeError("model returned nonfinite audio")
+
+                    if force or is_listen:
+                        model_speaking.clear()
+                    elif end_of_turn:
+                        model_speaking.clear()
+                    else:
+                        model_speaking.set()
+
+                    chunk_turn_id = (
+                        injection["turn_id"]
+                        if injection is not None else active_turn_id
+                    )
+                    yield {
+                        "unit": unit_index,
+                        "mode": "AUDIO",
+                        "turn_id": chunk_turn_id,
+                        "injected": injection is not None,
+                        "injection": injection,
+                        "is_listen": is_listen,
+                        "speaking": model_speaking.is_set(),
+                        "end_of_turn": end_of_turn,
+                        "text": result.get("text") or "",
+                        "audio": wave if not is_listen else None,
+                        "control_state": "listen" if is_listen else "speak",
+                        "metrics": {
+                            "generation_ms": (time.perf_counter() - started) * 1000,
+                            "started_s": started,
+                            "finished_s": time.perf_counter(),
+                            "audio_samples": (
+                                0 if wave is None or is_listen else int(wave.size)
+                            ),
+                            "n_tokens": result.get("n_tokens"),
+                            "n_tts_tokens": result.get("n_tts_tokens"),
+                        },
+                    }
+                    unit_index += 1
+                    if end_of_turn:
+                        active_turn_id = None
+            except BaseException:
+                complete[0] = False
+                raise
 
     def stream_pending_answer(
         self, *, audio, retrieval_future, on_ready, on_event=None,

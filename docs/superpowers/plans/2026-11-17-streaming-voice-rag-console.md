@@ -18,8 +18,11 @@
 - MiniCPM output is 24 kHz mono float32 PCM, played in memory; do not write WAV files in the console path.
 - MiniCPM AUDIO owner, ASR worker and RAG worker must have independent execution threads/queues.
 - ASR worker must not call retrieval. RAG worker must not hold the MiniCPM owner.
-- `retrieval.partial` is speculative UI data. Only `retrieval.final` may be injected.
-- Default session mode is isolated: reset MiniCPM session before each turn.
+- All AUDIO units flow to MiniCPM; server-side VAD decides which units flow to ASR.
+- VAD speech-to-silence finalization triggers retrieval. The next real AUDIO unit
+  carries evidence injection; no synthetic silence unit is used.
+- Session mode is continuous after `session.start`: reset MiniCPM only at
+  session start/reset/end.
 - First console release supports only Qwen3-ASR HTTP. Whisper remains in the existing CLI path.
 - Full-text retrieval is the default for `knowledge/squad_zh_25.json`.
 - Empty final transcript is `no_speech`, not `turn.error`, and must not start generation.
@@ -300,7 +303,7 @@ Using blocking fakes, assert:
 
 Assert:
 
-- `start_turn()` resets the MiniCPM session before the first turn when isolation is enabled;
+- `session.start()` resets the MiniCPM session and subsequent turns reuse it;
 - a full MiniCPM or ASR queue produces `backpressure`, not unbounded memory growth;
 - `no_speech` produces no generation;
 - stale turn callbacks are ignored after cancel;

@@ -83,6 +83,32 @@ def test_audio_question_is_ingested_listening_before_text_unit(tmp_path):
     ]
 
 
+def test_control_signal_stays_listen_for_injection_then_speaks(tmp_path):
+    runtime, _, _ = make_runtime(tmp_path)
+    runtime._prepare()
+    events = []
+
+    def on_event(kind, **payload):
+        events.append({"type": kind, **payload})
+
+    silence = np.zeros(16000, np.float32)
+    runtime._listen_unit(
+        silence,
+        text="本轮证据",
+        phase="injection",
+        on_event=on_event,
+    )
+    chunks = list(runtime._stream_response("本轮问题", on_event=on_event))
+
+    injection = next(event for event in events if event["type"] == "rag.injected")
+    control = next(event for event in events if event["type"] == "model.control")
+    assert injection["control_state"] == "listen"
+    assert injection["model_speaking"] is False
+    assert control["control_state"] == "speak"
+    assert control["model_speaking"] is True
+    assert chunks[-1]["control_state"] == "speak"
+
+
 def test_empty_evidence_is_rejected_before_loading_model(tmp_path):
     import pytest
     runtime, model, duplex = make_runtime(tmp_path)
