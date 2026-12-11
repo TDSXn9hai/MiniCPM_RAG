@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "name": "ecommerce_robot_vacuum_multiturn",
+  "question_suite": "tests/questions/ecommerce_robot_vacuum_original_60.json",
+  "sessions": [
+    {
+      "id": "cross-topic-number-switches",
+      "title": "跨主题数字与单位切换",
+      "turns": [
+        {
+          "id": "battery",
+          "question_id": "single-01-battery"
+        },
+        {
+          "id": "warranty",
+          "question_id": "single-02-warranty",
+          "forbid": [
+            "(4|四)个?(小时|钟头)"
+          ]
+        },
+        {
+          "id": "noise",
+          "question_id": "single-10-noise",
+          "forbid": [
+            "(2|两|二)年",
+            "(4|四)个?(小时|钟头)"
+          ]
+        },
+        {
+          "id": "suction",
+          "question_id": "single-15-suction",
+          "forbid": [
+            "(52|五十二)分贝"
+          ]
+        },
+        {
+          "id": "child-lock",
+          "question_id": "single-36-child-lock",
+          "forbid": [
+            "(6000|六千)帕"
+          ]
+        },
+        {
+          "id": "history",
+          "question_id": "single-37-history",
+          "forbid": [
+            "(5|五)秒"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hot-update-and-empty-evidence",
+      "title": "同题事实更新与空证据",
+      "turns": [
+        {
+          "id": "price-before-update",
+          "question_id": "single-12-price"
+        },
+        {
+          "id": "price-after-update-1",
+          "question_id": "single-12-price",
+          "mutations": [
+            {
+              "topic_id": "ecom-z8-price",
+              "old": "2999元",
+              "new": "3188元"
+            }
+          ],
+          "expected": [
+            {
+              "document_id": "ecom-z8-price",
+              "reference": "3188元（测试更新值）",
+              "pattern": "(3188|三千一百八十八)(元|块)"
+            }
+          ],
+          "forbid": [
+            "(2999|[两二]千九百九十九)(元|块)"
+          ]
+        },
+        {
+          "id": "ghost-budget-1",
+          "question": "晨星项目的预算额度是多少？",
+          "expected": [],
+          "forbid": [
+            "(3188|三千一百八十八)",
+            "(2999|[两二]千九百九十九)"
+          ]
+        },
+        {
+          "id": "price-after-update-2",
+          "question_id": "single-12-price",
+          "expected": [
+            {
+              "document_id": "ecom-z8-price",
+              "reference": "3188元（测试更新值）",
+              "pattern": "(3188|三千一百八十八)(元|块)"
+            }
+          ],
+          "forbid": [
+            "(2999|[两二]千九百九十九)(元|块)"
+          ]
+        },
+        {
+          "id": "ghost-budget-2",
+          "question": "晨星计划的预算是多少？",
+          "expected": [],
+          "forbid": [
+            "(3188|三千一百八十八)",
+            "(2999|[两二]千九百九十九)"
+          ]
+        },
+        {
+          "id": "warranty-after-history",
+          "question_id": "single-02-warranty",
+          "forbid": [
+            "(3188|三千一百八十八)",
+            "(2999|[两二]千九百九十九)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shared-number-cluster",
+      "title": "相同数字和单位干扰",
+      "turns": [
+        {
+          "id": "dust-tank",
+          "question_id": "single-04-station-dust"
+        },
+        {
+          "id": "drying-time",
+          "question_id": "single-20-station-water",
+          "forbid": [
+            "(3|三)升"
+          ]
+        },
+        {
+          "id": "detergent",
+          "question_id": "single-21-detergent",
+          "forbid": [
+            "(3|三)个?(小时|钟头)"
+          ]
+        },
+        {
+          "id": "placement",
+          "question_id": "single-19-station-placement",
+          "forbid": [
+            "(400|四百)毫升"
+          ]
+        },
+        {
+          "id": "plumbing",
+          "question_id": "single-22-plumbing",
+          "forbid": [
+            "(400|四百)毫升"
+          ]
+        },
+        {
+          "id": "consumable",
+          "question_id": "single-28-consumables",
+          "forbid": [
+            "(1[.]5|一点五)米|一米(半|五)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mixed-fact-switching",
+      "title": "复合事实与单事实交替",
+      "turns": [
+        {
+          "id": "promo-trade-in",
+          "question_id": "composite-02-promo-trade-in"
+        },
+        {
+          "id": "standard-price",
+          "question_id": "single-12-price",
+          "forbid": [
+            "(2599|[两二]千五百九十九)(元|块)"
+          ]
+        },
+        {
+          "id": "price-overview",
+          "question_id": "composite-01-price-overview",
+          "forbid": [
+            "(2999|[两二]千九百九十九)(元|块)"
+          ]
+        },
+        {
+          "id": "battery-compare",
+          "question_id": "composite-05-battery-compare",
+          "forbid": [
+            "(4299|[四4]千二百九十九)(元|块)"
+          ]
+        },
+        {
+          "id": "child-lock-history",
+          "question_id": "composite-18-child-lock-history",
+          "forbid": [
+            "(150|一百五十)分钟"
+          ]
+        },
+        {
+          "id": "locate-invoice",
+          "question_id": "composite-20-locate-invoice",
+          "forbid": [
+            "(60|六十)条"
+          ]
+        }
+      ]
+    }
+  ]
+}
